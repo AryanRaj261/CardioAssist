@@ -33,6 +33,9 @@ jobs:
         run: python -m py_compile api/app/main.py api/app/core/*.py api/app/database/*.py api/app/schemas/*.py api/app/services/*.py api/app/routers/*.py ml/train.py ml/training/train_cardio70k.py ml/training/train_ecg.py ml/evaluation/eval_rag.py
 
       - name: Run unit tests
+        env:
+          UPLOAD_DIR: ${{ runner.temp }}/cardioassist-uploads
+          MODEL_DIR: ${{ github.workspace }}/ml/models
         run: pytest -v tests/unit
 
   web:
