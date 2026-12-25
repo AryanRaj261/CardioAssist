@@ -15,6 +15,8 @@ SENSITIVE_KEYS = frozenset(
         "secret",
         "token",
         "token_hash",
+        "raw_token",
+        "share_url",
         "code",
         "dev_code",
         "magic_url",

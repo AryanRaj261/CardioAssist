@@ -9,9 +9,9 @@ export default async function AdminPage() {
   if (!user) {
     redirect("/login");
   }
-  // Strict server-side RBAC: customers can never see the admin side.
+  // Strict server-side RBAC: non-admins are redirected to the dedicated 403 page.
   if (user.role !== "admin") {
-    redirect("/dashboard");
+    redirect("/unauthorized");
   }
   return <AdminConsole currentAdminId={user.id} currentAdminEmail={user.email} />;
 }

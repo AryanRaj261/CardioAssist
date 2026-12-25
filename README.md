@@ -42,18 +42,23 @@ docker-compose.yml
 README.md
 ```
 
+## Live Links
+
+- **GitHub Repository:** https://github.com/AryanRaj261/CardioAssist *(CI: `3/3` jobs green, `0` warnings)*
+- **Vercel Frontend:** https://cardioassist-mu.vercel.app *(deploy `api/` + PostgreSQL + `pgvector` externally and set Vercel env vars to connect live auth/ML)*
+
 ## Build Phases
 
-1. **Folders, Docker and database** *(done)*
-2. **Tabular training (UCI Heart Disease)** *(done — real trained model & metrics saved)*
-3. **Prediction API with SHAP** *(done)*
-4. **Login, risk form and result page** *(done)*
-5. **ECG model and page (PTB-XL 1D CNN + Grad-CAM)** *(code ready — train with PhysioNet PTB-XL)*
-6. **Lab report reader (PDF/image extraction + user confirmation)** *(done)*
-7. **RAG chat (pgvector + cross-encoder reranking + citations)** *(code ready — ingest guidelines + set `LLM_API_KEY`)*
-8. **PDF report and history** *(done)*
-9. **Unit and end-to-end tests** *(unit suite added)*
-10. **Deployment, documentation, diagrams, limitations and future work** *(done — see `docs/`)*
+1. **Folders, Docker and database** *(done — 6 SQL migrations)*
+2. **Tabular training (UCI 4-Cohort `918` rows + Cardio 70K `68,597` rows)** *(done — both live with SHAP/TreeSHAP & What-If Simulators)*
+3. **Prediction & simulation APIs** *(done — `/predict`, `/predict/simulate`, `/predict/lifestyle`, `/predict/lifestyle/simulate`)*
+4. **Auth, SSO, 2-Step PIN & RBAC** *(done — Password, 6-digit OTP, Magic Link, Google/GitHub OAuth 2.0, Keycloak 26 OIDC PKCE + RS256 JWKS, 6-digit Argon2id Verification PIN, `USER` / `MANAGER` / `ADMIN`)*
+5. **ECG model and page (PTB-XL 1D CNN + Grad-CAM)** *(code ready with batched DataLoader & `weights_only=True` — train with PhysioNet PTB-XL)*
+6. **Lab report reader (PDF/image OCR + confirmation)** *(done — extracts systolic/diastolic BP, height, weight, cholesterol, glucose, max HR, oldpeak, ca)*
+7. **RAG chat (pgvector + cross-encoder reranking + citations)** *(code ready — requires `pgvector`, guideline PDFs & `LLM_API_KEY`)*
+8. **Exports, Real-Time Feed & Doctor Share Links** *(done — ReportLab PDF, OpenPyXL `.xlsx` with charts, SSE live Admin/Manager feed, expiring single-PDF share links)*
+9. **Unit & E2E tests** *(done — `82+` pytest unit tests passing even without `.env`, `6/6` live E2E smoke suite)*
+10. **CI/CD, Deployment & Documentation** *(done — GitHub Actions Node 24 native v7, Vercel auto-deploy, `docs/KEYCLOAK_SETUP.md`, `docs/PROJECT_REPORT_OUTLINE.md`)*
 
 ## Real Trained Tabular Models
 

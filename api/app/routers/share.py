@@ -127,6 +127,42 @@ def download_shared_report_pdf(
     )
 
 
+@router.get(
+    "/report/shares",
+    dependencies=[Depends(verify_internal_secret)],
+)
+def list_active_share_links(
+    user_id: uuid.UUID = Depends(get_verified_user_id),
+    db: Session = Depends(get_db),
+):
+    """Owner-only list of active (unrevoked, unexpired) share links (never returns tokens)."""
+    now = datetime.now(timezone.utc)
+    rows = (
+        db.execute(
+            select(ReportShareLink)
+            .where(
+                ReportShareLink.user_id == user_id,
+                ReportShareLink.revoked_at.is_(None),
+                ReportShareLink.expires_at > now,
+            )
+            .order_by(ReportShareLink.created_at.desc())
+        )
+        .scalars()
+        .all()
+    )
+    return {
+        "shares": [
+            {
+                "id": str(r.id),
+                "assessment_id": str(r.assessment_id),
+                "expires_at": r.expires_at.isoformat(),
+                "created_at": r.created_at.isoformat(),
+            }
+            for r in rows
+        ]
+    }
+
+
 @router.delete(
     "/report/share/{link_id}",
     dependencies=[Depends(verify_internal_secret)],

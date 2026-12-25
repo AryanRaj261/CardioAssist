@@ -1,12 +1,15 @@
 """Real-time Server-Sent Events (SSE) activity stream for Admin & Manager dashboards.
 
 Emits strictly privacy-safe aggregate counts and event metadata (never patient inputs,
-emails, passwords, or screening probabilities).
+emails, passwords, or screening probabilities). Includes a short shared snapshot cache
+and max stream duration so open tabs never exhaust workers or hammer PostgreSQL.
 """
 from __future__ import annotations
 
 import asyncio
 import json
+import threading
+import time
 from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, Request
@@ -20,10 +23,30 @@ from app.database.session import SessionLocal
 router = APIRouter(prefix="/realtime", tags=["realtime"])
 
 STREAM_INTERVAL_SECONDS = 3.0
+SNAPSHOT_CACHE_TTL_SECONDS = 2.0
+MAX_STREAM_SECONDS = 300.0
+
+_cache_lock = threading.Lock()
+_cached_snapshot: dict | None = None
+_cached_at: float = 0.0
 
 
-def build_activity_snapshot() -> dict:
-    """Query live non-PII KPI counts and recent operational events."""
+def clear_snapshot_cache() -> None:
+    global _cached_snapshot, _cached_at
+    with _cache_lock:
+        _cached_snapshot = None
+        _cached_at = 0.0
+
+
+def build_activity_snapshot(use_cache: bool = True) -> dict:
+    """Query live non-PII KPI counts and recent operational events (2s shared cache)."""
+    global _cached_snapshot, _cached_at
+    now_mono = time.monotonic()
+    if use_cache:
+        with _cache_lock:
+            if _cached_snapshot is not None and (now_mono - _cached_at) < SNAPSHOT_CACHE_TTL_SECONDS:
+                return _cached_snapshot
+
     with SessionLocal() as db:
         total_users = db.execute(select(func.count(User.id))).scalar() or 0
         total_assessments = db.execute(select(func.count(Assessment.id))).scalar() or 0
@@ -61,7 +84,7 @@ def build_activity_snapshot() -> dict:
     ]
     events.sort(key=lambda e: e["created_at"], reverse=True)
 
-    return {
+    snapshot = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "counts": {
             "total_users": int(total_users),
@@ -72,6 +95,10 @@ def build_activity_snapshot() -> dict:
         },
         "events": events[:10],
     }
+    with _cache_lock:
+        _cached_snapshot = snapshot
+        _cached_at = now_mono
+    return snapshot
 
 
 @router.get("/activity-stream")
@@ -83,8 +110,9 @@ async def activity_stream(
 
     async def event_generator():
         last_signature = ""
+        started_at = time.monotonic()
         try:
-            while True:
+            while (time.monotonic() - started_at) < MAX_STREAM_SECONDS:
                 if await request.is_disconnected():
                     break
                 snapshot = await asyncio.to_thread(build_activity_snapshot)
@@ -98,6 +126,7 @@ async def activity_stream(
                 else:
                     yield f": heartbeat {snapshot['timestamp']}\n\n"
                 await asyncio.sleep(STREAM_INTERVAL_SECONDS)
+            yield "event: recycle\ndata: {}\n\n"
         except asyncio.CancelledError:
             return
 

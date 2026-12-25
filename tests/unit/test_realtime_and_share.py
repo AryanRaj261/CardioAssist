@@ -115,5 +115,59 @@ def test_share_link_lifecycle_and_token_hashing(monkeypatch) -> None:
                 headers={"X-Internal-Secret": TEST_SECRET},
             )
             assert r_rev.status_code == 410
+
+            # Active links list endpoint returns metadata only (no raw token/hash)
+            active_link = SimpleNamespace(
+                id=uuid.uuid4(),
+                assessment_id=aid,
+                expires_at=datetime.now(timezone.utc) + timedelta(minutes=30),
+                created_at=datetime.now(timezone.utc),
+            )
+            fake_db.execute.return_value.scalars.return_value.all.return_value = [active_link]
+            r_list = client.get("/report/shares", headers=headers)
+            assert r_list.status_code == 200
+            shares = r_list.json()["shares"]
+            assert len(shares) == 1
+            assert "token_hash" not in shares[0]
+            assert "raw_token" not in shares[0]
     finally:
         main_module.app.dependency_overrides.clear()
+
+
+def test_logging_redacts_share_tokens_and_urls() -> None:
+    import json
+    import logging
+    from app.core.logging import SafeJsonFormatter
+
+    fmt = SafeJsonFormatter()
+    rec = logging.LogRecord("test", logging.INFO, "", 0, "msg", (), None)
+    rec.safe_fields = {
+        "raw_token": "super-secret-token",
+        "share_url": "https://example.com/api/report/shared/super-secret-token",
+        "endpoint": "/report/share",
+    }
+    parsed = json.loads(fmt.format(rec))
+    assert parsed["raw_token"] == "[REDACTED]"
+    assert parsed["share_url"] == "[REDACTED]"
+    assert parsed["endpoint"] == "/report/share"
+
+
+def test_realtime_snapshot_cache_and_cap() -> None:
+    from unittest.mock import patch
+    from app.routers import realtime
+
+    realtime.clear_snapshot_cache()
+    assert realtime.MAX_STREAM_SECONDS == 300.0
+    fake_db = MagicMock()
+    fake_db.execute.return_value.scalar.return_value = 5
+    fake_db.execute.return_value.all.return_value = []
+    fake_cm = MagicMock()
+    fake_cm.__enter__.return_value = fake_db
+    fake_cm.__exit__.return_value = False
+
+    with patch.object(realtime, "SessionLocal", return_value=fake_cm) as mock_sl:
+        s1 = realtime.build_activity_snapshot()
+        s2 = realtime.build_activity_snapshot()
+        assert s1 == s2
+        assert mock_sl.call_count == 1
+    realtime.clear_snapshot_cache()

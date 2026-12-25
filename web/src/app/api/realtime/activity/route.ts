@@ -1,22 +1,22 @@
 import { NextResponse } from "next/server";
-import { buildInternalHeaders, getApiBaseUrl } from "@/lib/proxy";
-import { getSessionUser } from "@/lib/session";
+import { getApiBaseUrl } from "@/lib/proxy";
+import { resolveRequestAuth } from "@/lib/requestAuth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
-  const user = await getSessionUser();
-  if (!user) {
+  const auth = await resolveRequestAuth(req);
+  if (!auth) {
     return NextResponse.json({ detail: "Authentication required." }, { status: 401 });
   }
-  if (user.role !== "manager" && user.role !== "admin") {
+  if (auth.role !== "manager" && auth.role !== "admin") {
     return NextResponse.json({ detail: "Manager or Admin role required." }, { status: 403 });
   }
 
   try {
     const upstream = await fetch(`${getApiBaseUrl()}/realtime/activity-stream`, {
       headers: {
-        ...buildInternalHeaders(user, req),
+        ...auth.headers,
         Accept: "text/event-stream",
       },
       cache: "no-store",

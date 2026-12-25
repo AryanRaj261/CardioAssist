@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { buildInternalHeaders, getApiBaseUrl } from "@/lib/proxy";
-import { getSessionUser } from "@/lib/session";
+import { getApiBaseUrl } from "@/lib/proxy";
+import { resolveRequestAuth } from "@/lib/requestAuth";
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -8,8 +8,8 @@ export async function GET(
   req: Request,
   context: { params: Promise<{ id: string }> }
 ) {
-  const user = await getSessionUser();
-  if (!user) {
+  const auth = await resolveRequestAuth(req);
+  if (!auth) {
     return NextResponse.json({ detail: "Authentication required." }, { status: 401 });
   }
   const { id } = await context.params;
@@ -18,7 +18,7 @@ export async function GET(
   }
   try {
     const res = await fetch(`${getApiBaseUrl()}/report/${encodeURIComponent(id)}`, {
-      headers: buildInternalHeaders(user, req),
+      headers: auth.headers,
       cache: "no-store",
     });
     if (!res.ok) {

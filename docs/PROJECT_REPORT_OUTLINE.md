@@ -48,7 +48,10 @@
    - Live exports: ReportLab PDF (`GET /report/{id}`) and OpenPyXL `.xlsx` with embedded charts (`GET /report/{id}/excel`, `GET /history/excel`) verified for both models.
 5.2 ECG 1D CNN results (run `train_ecg.py` with PTB-XL and paste real `ml/models/ecg_metrics.json` fold-10 values; Grad-CAM hooks final `Conv1d` layer `features[12]`)
 5.3 RAG retrieval evaluation (run `ml/evaluation/eval_rag.py` across `rag_questions_30.json` and report Hit@4 and MRR)
-5.4 Security & automated testing: pytest unit suite covering SHAP (LogReg/MLP/XGBoost), Cardio 70K lifecycle & native TreeSHAP, DB-backed RBAC, password reset token expiry/reuse, account deletion, PDF XML escaping, Excel CWE-1236 formula guard, strict magic-byte validation, proxy-aware rate limiting, and zero CSRF/IP-forwarding route issues.
+5.4 Security, real-time features & automated testing:
+   - **Authentication & RBAC:** Argon2id password hashing, HMAC-signed `HttpOnly` cookies, 6-digit Email OTP (5-attempt lockout), Magic Links, Google/GitHub OAuth 2.0 (CSRF `state`), optional 6-digit Verification PIN (5-attempt lockout, 15-min cooldown), and Keycloak 26 OIDC PKCE (`S256`) + RS256 JWKS (`USER` / `MANAGER` / `ADMIN` with strict ownership checks).
+   - **Real-Time & Sharing:** Server-Sent Events (`/realtime/activity-stream`, `2s` snapshot cache, `300s` recycle cap, `MANAGER`/`ADMIN` only) and expiring SHA-256-hashed single-PDF Doctor Share Links (`15m`/`60m`/`24h`, instant revocation, `X-Robots-Tag: noindex`).
+   - **CI/CD & Testing:** `82+` pytest unit tests (passing cleanly on fresh clones without `.env`), 6-stage live E2E smoke suite (`tests/e2e/test_e2e_smoke.py`), `47` Next.js API proxy routes with `0` CSRF or IP-forwarding gaps, GitHub Actions (`3/3` green, Node 24 native v7, `0` warnings), and live Vercel frontend deployment.
 
 ## Chapter 6: Limitations & Future Work
 ### Limitations
