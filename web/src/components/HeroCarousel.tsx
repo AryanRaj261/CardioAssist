@@ -23,15 +23,23 @@ export interface HeroStats {
   threshold: string | null;
 }
 
+interface CardProperty {
+  label: string;
+  value: string;
+}
+
 interface CardSpec {
   id: string;
   eyebrow: string;
   title: string;
   metric: string;
   desc: string;
+  ctaLabel: string;
   href: string;
   bg: string;
   visual: "shap" | "ecg" | "auc" | "lab" | "rag" | "pdf" | "bp" | "cal" | "safety" | "history";
+  properties: CardProperty[];
+  highlights: string[];
 }
 
 function buildRoundedQuadPath(
@@ -226,7 +234,7 @@ export function HeroCarousel({
   const router = useRouter();
   const [user, setUser] = useState<HeroUser | null>(initialUser);
   const carouselRef = useRef<HTMLDivElement>(null);
-  const cardRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const doodleRef = useRef<SVGSVGElement>(null);
   const smallArrowRef = useRef<SVGSVGElement>(null);
   const leftDoodleRef = useRef<SVGSVGElement>(null);
@@ -242,13 +250,25 @@ export function HeroCarousel({
   const [isMobile, setIsMobile] = useState(false);
   const [paused, setPaused] = useState(false);
   const [hoveredCard, setHoveredCard] = useState<CardSpec | null>(null);
+  const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
   const pausedRef = useRef(false);
   const hoverPauseRef = useRef(false);
+  const modalOpenRef = useRef(false);
   const nudgeRef = useRef(0);
 
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
+
+  useEffect(() => {
+    modalOpenRef.current = selectedIndex !== null;
+    if (selectedIndex === null) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [selectedIndex]);
 
   const cards = useMemo<CardSpec[]>(
     () => [
@@ -257,104 +277,226 @@ export function HeroCarousel({
         eyebrow: "Explainability",
         title: "Top 5 SHAP\nRisk Factors",
         metric: "Log-odds units",
-        desc: "See exactly which factors raised or lowered your screening score.",
+        desc: "See exactly which clinical or lifestyle features pushed your screening estimate higher or lower.",
+        ctaLabel: "Open Risk Check",
         href: "/assess",
         bg: "linear-gradient(160deg, #165B3E 0%, #08482D 100%)",
         visual: "shap",
+        properties: [
+          { label: "Models", value: "UCI 4-Cohort & Cardio 70K" },
+          { label: "Method", value: "KernelSHAP / TreeSHAP" },
+          { label: "Output Units", value: "Log-odds contribution" },
+          { label: "Inputs", value: "13 clinical or 11 lifestyle" },
+        ],
+        highlights: [
+          "Combines one-hot encoded categories back into original feature names.",
+          "Ranks the top 5 positive and negative contributors for every run.",
+          "Displays the active model version and held-out threshold.",
+        ],
       },
       {
         id: "ecg",
         eyebrow: "PTB-XL · 100 Hz",
         title: "12-Lead ECG\n& Grad-CAM",
         metric: "5 superclasses",
-        desc: "Upload WFDB (.hea + .dat) signals to inspect highlighted regions.",
+        desc: "Upload paired WFDB (.hea + .dat) ECG recordings to inspect multi-label probabilities and Grad-CAM focus regions.",
+        ctaLabel: "Open ECG Analyzer",
         href: "/ecg",
         bg: "linear-gradient(160deg, #2D7A56 0%, #16563B 100%)",
         visual: "ecg",
+        properties: [
+          { label: "Architecture", value: "PyTorch 1D CNN" },
+          { label: "Dataset", value: "PTB-XL (folds 1-8 / 9 / 10)" },
+          { label: "Classes", value: "NORM, MI, STTC, CD, HYP" },
+          { label: "Upload Format", value: "WFDB .hea + .dat (100 Hz)" },
+        ],
+        highlights: [
+          "Validates file type, size limits, and safe signal filenames.",
+          "Plots interactive multi-lead waveforms with hover inspection.",
+          "Highlights influential waveform segments via Grad-CAM.",
+        ],
       },
       {
         id: "auc",
         eyebrow: "Held-Out Test",
         title: "Stratified CV\nBenchmark",
-        metric: stats.testAuc ? `ROC-AUC ${stats.testAuc}` : "UCI Cleveland",
-        desc: "Compare Logistic Regression, XGBoost, and MLP side by side.",
+        metric: stats.testAuc ? `ROC-AUC ${stats.testAuc}` : "UCI 4-Cohort",
+        desc: "Compare Logistic Regression, XGBoost, MLP, and Soft-Voting Ensemble trained strictly on cross-validation folds.",
+        ctaLabel: "View Model Benchmarks",
         href: "/metrics",
         bg: "linear-gradient(160deg, #3D7D5C 0%, #1F593D 100%)",
         visual: "auc",
+        properties: [
+          { label: "Active Model", value: stats.modelVersion },
+          { label: "Test ROC-AUC", value: stats.testAuc ?? "Pending live API" },
+          { label: "Test F1", value: stats.testF1 ?? "Pending live API" },
+          { label: "Test Recall", value: stats.testRecall ?? "Pending live API" },
+        ],
+        highlights: [
+          "Preprocessing and imputation stay isolated inside scikit-learn pipelines.",
+          "Model selection and thresholds are tuned on training data only.",
+          "Evaluates once on untouched held-out test sets.",
+        ],
       },
       {
         id: "lab",
         eyebrow: "PDF & Image OCR",
         title: "Lab Report\nReader",
         metric: "User confirmed",
-        desc: "Extract blood pressure, cholesterol & glucose directly into the form.",
+        desc: "Extract blood pressure, cholesterol, glucose, height, and weight from PDFs or photos — always editable before screening.",
+        ctaLabel: "Open Lab Reader",
         href: "/report-reader",
         bg: "linear-gradient(160deg, #266A4B 0%, #124530 100%)",
         visual: "lab",
+        properties: [
+          { label: "Engines", value: "PyMuPDF + Tesseract OCR" },
+          { label: "File Types", value: "PDF, PNG, JPEG" },
+          { label: "Extracted Fields", value: "BP, Chol, Glucose, BMI" },
+          { label: "Review Step", value: "Manual confirmation required" },
+        ],
+        highlights: [
+          "Shows matched source text and extraction confidence per field.",
+          "Never runs a prediction automatically without your approval.",
+          "Bounded upload size checks protect server memory.",
+        ],
       },
       {
         id: "rag",
         eyebrow: "pgvector + Rerank",
         title: "Guideline\nRAG Chat",
         metric: "Cited answers",
-        desc: "Ask questions grounded strictly in uploaded cardiology guidelines.",
+        desc: "Ask heart-health questions grounded strictly in uploaded cardiology guidelines with passage citations and refusal guardrails.",
+        ctaLabel: "Open Guideline Chat",
         href: "/chat",
         bg: "linear-gradient(160deg, #1B6144 0%, #0B3E29 100%)",
         visual: "rag",
+        properties: [
+          { label: "Embeddings", value: "all-MiniLM-L6-v2 (384-d)" },
+          { label: "Vector Store", value: stats.pgvectorOk ? "PostgreSQL + pgvector (ON)" : "pgvector required" },
+          { label: "Reranking", value: "Cross-encoder passage ranker" },
+          { label: "Grounding", value: "Says \"I don't know\" if weak" },
+        ],
+        highlights: [
+          "Cites exact document title and page number for every claim.",
+          "Flags chest pain or breathing trouble with immediate 112 guidance.",
+          "Admin-only document upload keeps guideline sources trusted.",
+        ],
       },
       {
         id: "cal",
         eyebrow: "Calibration",
         title: "Reliability &\nRecall Check",
         metric: stats.testRecall ? `Recall ${stats.testRecall}` : "Brier tracked",
-        desc: "Inspect real calibration bins, Brier score, and confusion matrix.",
+        desc: "Inspect probability reliability curves, Brier scores, confusion matrices, and ROC curves from real evaluation runs.",
+        ctaLabel: "Inspect Calibration",
         href: "/metrics",
         bg: "linear-gradient(160deg, #357654 0%, #1B5237 100%)",
         visual: "cal",
+        properties: [
+          { label: "Held-Out Recall", value: stats.testRecall ?? "Pending live API" },
+          { label: "Decision Cutoff", value: stats.threshold ?? "Configured per model" },
+          { label: "Calibration", value: "Reliability bins + Brier" },
+          { label: "Validation", value: "Bootstrap 95% CI" },
+        ],
+        highlights: [
+          "Shows how closely predicted probabilities align with observed rates.",
+          "Reports precision, recall, F1, ROC-AUC, and confusion counts.",
+          "Includes both UCI 4-Cohort and Cardio 70K benchmark suites.",
+        ],
       },
       {
         id: "pdf",
         eyebrow: "Owner-Only",
         title: "Downloadable\nPDF Summary",
         metric: "With disclaimer",
-        desc: "Export any saved screening as a printable 2-page PDF summary.",
+        desc: "Export any saved screening as a printable PDF summary, Excel workbook, or expiring read-only doctor share link.",
+        ctaLabel: "Open History & Exports",
         href: "/history",
         bg: "linear-gradient(160deg, #215F44 0%, #0F3B28 100%)",
         visual: "pdf",
+        properties: [
+          { label: "Export Formats", value: "PDF, Excel (.xlsx), CSV" },
+          { label: "Share Links", value: "Expiring (15m / 1h / 24h)" },
+          { label: "Access Control", value: "Owner-only + revocable" },
+          { label: "Safety Notice", value: "Included on every export" },
+        ],
+        highlights: [
+          "Contains probability estimate, top SHAP factors, and model version.",
+          "Share links let doctors view one PDF without creating an account.",
+          "Sanitized ReportLab rendering prevents formula or markup injection.",
+        ],
       },
       {
         id: "bp",
         eyebrow: "What-If Engine",
         title: "Counterfactual\nRisk Simulator",
         metric: stats.threshold ? `Threshold ${stats.threshold}` : "Live sliders",
-        desc: "Slide BP, cholesterol & max HR to watch risk and SHAP update live.",
+        desc: "Adjust blood pressure, cholesterol, max heart rate, or lifestyle sliders to see real-time model behavior and scenario diffs.",
+        ctaLabel: "Launch Simulator",
         href: "/assess#simulator",
         bg: "linear-gradient(160deg, #2F7553 0%, #154A33 100%)",
         visual: "bp",
+        properties: [
+          { label: "Mode", value: "Live model inference" },
+          { label: "Threshold", value: stats.threshold ?? "Dynamic" },
+          { label: "Comparison", value: "Baseline vs adjusted scenario" },
+          { label: "Scope", value: "Model behavior, not prognosis" },
+        ],
+        highlights: [
+          "Updates risk probability and SHAP deltas smoothly as you drag.",
+          "Supports both clinical UCI 4-Cohort and Cardio 70K inputs.",
+          "Clearly labeled as educational model behavior, not disease progression.",
+        ],
       },
       {
         id: "safety",
         eyebrow: "Safety First",
         title: "Emergency\nSymptom Guard",
         metric: "Call 112 (India)",
-        desc: "Chest pain or breathing trouble immediately hides scores and alerts.",
+        desc: "Before returning any score, CardioAssist checks for acute warning signs and immediately shows urgent emergency guidance.",
+        ctaLabel: "Open Safety Check",
         href: "/assess#safety-check",
         bg: "linear-gradient(160deg, #19533A 0%, #083723 100%)",
         visual: "safety",
+        properties: [
+          { label: "Trigger", value: "Chest pain / trouble breathing" },
+          { label: "Action", value: "Hides score, alerts immediately" },
+          { label: "Emergency Line", value: "112 (India)" },
+          { label: "Notice", value: "Not a medical diagnosis" },
+        ],
+        highlights: [
+          "Active on risk screening, lifestyle checks, and AI chat endpoints.",
+          "Never displays a reassuring score during potential emergency symptoms.",
+          "Patient inputs are excluded from application logs.",
+        ],
       },
       {
         id: "history",
         eyebrow: "Private Records",
         title: "Personal\nHistory Log",
         metric: stats.testF1 ? `F1 ${stats.testF1}` : "Argon2 secured",
-        desc: "Filter assessments, export CSV, and download private PDF reports.",
+        desc: "Review your past assessments, filter saved runs, download reports, and manage expiring share links privately.",
+        ctaLabel: "View My History",
         href: "/history",
         bg: "linear-gradient(160deg, #387B59 0%, #1C5439 100%)",
         visual: "history",
+        properties: [
+          { label: "Auth Security", value: "Argon2id + 6-digit PIN" },
+          { label: "Isolation", value: "Strict per-user ownership" },
+          { label: "Actions", value: "Filter, export, share, delete" },
+          { label: "Roles", value: "USER, MANAGER, ADMIN" },
+        ],
+        highlights: [
+          "Optional Google SSO and 2-step 6-digit Verification PIN.",
+          "Customers can never access admin consoles or other users' records.",
+          "One-click account and upload deletion from Profile settings.",
+        ],
       },
     ],
     [stats]
   );
+
+  const selectedCard = selectedIndex !== null ? cards[selectedIndex] : null;
 
   useEffect(() => {
     setUser(initialUser);
@@ -544,7 +686,7 @@ export function HeroCarousel({
           velocity *= Math.pow(0.05, dt);
         } else {
           velocity = 0;
-          if (!pausedRef.current && !hoverPauseRef.current) {
+          if (!pausedRef.current && !hoverPauseRef.current && !modalOpenRef.current) {
             offset += speed * dt;
           }
         }
@@ -622,6 +764,16 @@ export function HeroCarousel({
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (modalOpenRef.current) {
+        if (e.key === "Escape") setSelectedIndex(null);
+        if (e.key === "ArrowLeft") {
+          setSelectedIndex((idx) => (idx === null ? null : (idx - 1 + N) % N));
+        }
+        if (e.key === "ArrowRight") {
+          setSelectedIndex((idx) => (idx === null ? null : (idx + 1) % N));
+        }
+        return;
+      }
       if (e.key === "ArrowLeft") nudgeRef.current -= PITCH;
       if (e.key === "ArrowRight") nudgeRef.current += PITCH;
     };
@@ -991,17 +1143,19 @@ export function HeroCarousel({
           }
         >
           {cards.map((card, i) => (
-            <Link
+            <button
               key={card.id}
-              href={card.href}
+              type="button"
               draggable={false}
+              aria-haspopup="dialog"
+              onClick={() => setSelectedIndex(i)}
               onMouseEnter={() => setHoveredCard(card)}
               onFocus={() => setHoveredCard(card)}
               ref={(el) => {
                 cardRefs.current[i] = el;
               }}
               style={{ background: card.bg }}
-              className={`group absolute left-0 top-0 flex flex-col justify-between overflow-hidden text-white transition-[filter] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white will-change-transform ${
+              className={`group absolute left-0 top-0 flex cursor-pointer flex-col justify-between overflow-hidden text-left text-white transition-[filter] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white will-change-transform ${
                 isMobile ? "px-3.5 py-3.5" : "p-4"
               }`}
             >
@@ -1078,7 +1232,7 @@ export function HeroCarousel({
                   {card.metric}
                 </span>
               </div>
-            </Link>
+            </button>
           ))}
         </div>
 
@@ -1116,7 +1270,7 @@ export function HeroCarousel({
               </button>
             </div>
             <p className="text-[11px] font-medium text-[#5E5E61]">
-              Swipe or tap any tile to open
+              Swipe or tap any tile to view details
             </p>
           </div>
         )}
@@ -1277,6 +1431,177 @@ export function HeroCarousel({
           </span>
         </Link>
       </div>
+
+      {/* Tile properties pop-up modal (bottom sheet on mobile, centered dialog on desktop) */}
+      {selectedCard && selectedIndex !== null && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tile-modal-title"
+        >
+          <button
+            type="button"
+            aria-label="Close tile details"
+            onClick={() => setSelectedIndex(null)}
+            className="absolute inset-0 bg-black/50 backdrop-blur-[3px]"
+          />
+
+          <div
+            className={`mobile-sheet relative z-10 flex w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-[#F5F8EF] shadow-2xl sm:max-h-[90vh] sm:rounded-3xl ${
+              isMobile ? "animate-sheet-up max-h-[88vh]" : "animate-fade-up max-h-[90vh]"
+            }`}
+            style={{ paddingBottom: 0 }}
+          >
+            {/* Gradient header */}
+            <div
+              className="relative overflow-hidden px-5 pb-4 pt-3 text-white sm:px-6 sm:pb-5 sm:pt-5"
+              style={{ background: selectedCard.bg }}
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(120% 80% at 12% 0%, rgba(255,255,255,0.2) 0%, rgba(255,255,255,0) 60%)",
+                }}
+              />
+              {/* Mobile drag handle indicator */}
+              <div className="mx-auto mb-3 h-1.5 w-11 rounded-full bg-white/30 sm:hidden" />
+
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center rounded-full border border-white/20 bg-white/15 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.06em] text-[#ECF5E0] backdrop-blur-sm">
+                      {selectedCard.eyebrow}
+                    </span>
+                    <span className="inline-flex items-center rounded-full bg-[#DAE7C7] px-2.5 py-0.5 text-[10px] font-bold text-[#08482D]">
+                      {selectedCard.metric}
+                    </span>
+                  </div>
+                  <h2
+                    id="tile-modal-title"
+                    className="font-display mt-2.5 text-2xl font-bold leading-tight tracking-[-0.025em] text-white sm:text-[26px]"
+                  >
+                    {selectedCard.title.replace("\n", " ")}
+                  </h2>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(null)}
+                  aria-label="Close popup"
+                  className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/25 bg-white/15 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/25"
+                >
+                  ✕
+                </button>
+              </div>
+
+              <div className="relative z-10 mt-3 flex items-center gap-4">
+                <p className="flex-1 text-[13px] leading-relaxed text-[#EBF4DF]/95 sm:text-sm">
+                  {selectedCard.desc}
+                </p>
+                <div className="hidden h-20 w-28 shrink-0 items-center justify-center rounded-2xl border border-white/15 bg-black/15 p-2 backdrop-blur-sm sm:flex">
+                  <CardVisual visual={selectedCard.visual} />
+                </div>
+              </div>
+            </div>
+
+            {/* Scrollable properties body */}
+            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 sm:px-6 sm:py-5">
+              <div>
+                <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#5E5E61]">
+                  Properties
+                </p>
+                <div className="grid grid-cols-2 gap-2.5">
+                  {selectedCard.properties.map((prop) => (
+                    <div
+                      key={prop.label}
+                      className="rounded-2xl border border-[#08482D]/12 bg-white px-3.5 py-2.5"
+                    >
+                      <p className="text-[10px] font-medium uppercase tracking-wide text-[#5E5E61]">
+                        {prop.label}
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold leading-snug text-[#101410] sm:text-[13px]">
+                        {prop.value}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div>
+                <p className="mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#5E5E61]">
+                  Key Highlights
+                </p>
+                <ul className="space-y-1.5">
+                  {selectedCard.highlights.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-xs leading-relaxed text-[#101410] sm:text-[13px]"
+                    >
+                      <span className="mt-1 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#DAE7C7] text-[10px] font-bold text-[#08482D]">
+                        ✓
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-[#08482D]/15 bg-[#DAE7C7]/45 px-3.5 py-2.5 text-[11px] leading-relaxed text-[#08482D]">
+                Educational screening aid — <strong>not a medical diagnosis</strong>. For chest pain or trouble breathing, seek emergency care immediately (<strong>112 in India</strong>).
+              </div>
+            </div>
+
+            {/* Footer actions & tile switcher */}
+            <div
+              className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[#08482D]/12 bg-[#F5F8EF] px-5 pt-3 sm:px-6 sm:pb-4"
+              style={{ paddingBottom: "max(1rem, env(safe-area-inset-bottom))" }}
+            >
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Previous tile"
+                  onClick={() => setSelectedIndex((selectedIndex - 1 + cards.length) % cards.length)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#08482D]/20 bg-white text-sm text-[#08482D] transition hover:bg-[#DAE7C7]/60"
+                >
+                  &#8592;
+                </button>
+                <span className="min-w-[44px] text-center text-[11px] font-semibold text-[#5E5E61]">
+                  {selectedIndex + 1} / {cards.length}
+                </span>
+                <button
+                  type="button"
+                  aria-label="Next tile"
+                  onClick={() => setSelectedIndex((selectedIndex + 1) % cards.length)}
+                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#08482D]/20 bg-white text-sm text-[#08482D] transition hover:bg-[#DAE7C7]/60"
+                >
+                  &#8594;
+                </button>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedIndex(null)}
+                  className="min-h-[40px] rounded-full border border-[#08482D]/20 bg-white px-4 text-xs font-semibold text-[#101410] transition hover:bg-[#DAE7C7]/45"
+                >
+                  Close
+                </button>
+                <Link
+                  href={selectedCard.href}
+                  onClick={() => setSelectedIndex(null)}
+                  className="btn-forest inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-full px-5 text-xs font-semibold"
+                >
+                  <span>{selectedCard.ctaLabel}</span>
+                  <span aria-hidden="true">→</span>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
