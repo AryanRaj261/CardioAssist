@@ -20,7 +20,7 @@
 3.1 Microservice isolation (public Next.js proxy; internal FastAPI and PostgreSQL + pgvector)
 3.2 Authentication & authorization (Argon2id hashing, HMAC-signed `HttpOnly` cookies, `X-Internal-Secret`, RBAC for `POST /documents`)
 3.3 Privacy hygiene (zero patient-input logging, sanitized 422 validation errors, owner-only history & PDF reports)
-3.4 Diagrams (see [architecture.md](diagrams/architecture.md): Architecture, Data Flow, ER)
+3.4 System Design & Diagrams (see [SYSTEM_DESIGN.md](SYSTEM_DESIGN.md) and [architecture.md](diagrams/architecture.md): Architecture, Data Flow, Auth Sequence, ER)
 
 ## Chapter 4: Methodology & Implementation
 4.1 Tabular model (`ml/train.py`): deduplication, in-pipeline imputation/scaling/OHE, 5-fold stratified CV on training set, threshold tuning on OOF predictions, single held-out test evaluation

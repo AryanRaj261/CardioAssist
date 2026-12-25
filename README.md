@@ -32,6 +32,7 @@ ml/                  Training scripts, evaluation reports, saved models
   evaluation/
   models/
 docs/
+  SYSTEM_DESIGN.md   Full system design, threat model, scaling & API matrix
   guidelines/        Clinical guideline source documents (for RAG)
   diagrams/          Architecture, data-flow, and ER diagrams
 tests/
