@@ -338,7 +338,7 @@ export function WhatIfSimulator({
       </div>
 
       <p className="mt-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] text-amber-950">
-        <strong>Correlation, not causation:</strong> These what-if scores come from the historical UCI Cleveland dataset and show how the model reacts to different inputs — they do not predict the outcome of any specific treatment or lifestyle change.
+        <strong>Correlation, not causation:</strong> These what-if scores come from the historical UCI 4-Cohort dataset and show how the model reacts to different inputs — they do not predict the outcome of any specific treatment or lifestyle change.
       </p>
     </section>
   );

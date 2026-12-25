@@ -49,7 +49,7 @@ export function ResultAnalytics({
           Data Analysis &amp; Visual Breakdown
         </h3>
         <p className="mt-0.5 text-xs text-[#5E5E61]">
-          Model behaviour summary computed directly from your inputs and the UCI Cleveland benchmark.
+          Model behaviour summary computed directly from your inputs and the UCI 4-Cohort benchmark.
         </p>
       </div>
 

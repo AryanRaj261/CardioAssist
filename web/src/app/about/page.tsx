@@ -17,13 +17,13 @@ export default function AboutPage() {
         <div className="studio-card p-5">
           <h2 className="text-base font-semibold text-[#101410]">Datasets &amp; Models</h2>
           <p className="mt-2 text-xs leading-relaxed text-[#5E5E61]">
-            Tabular screening compares Logistic Regression, XGBoost, and an MLP neural network on the UCI Heart Disease (Cleveland) cohort using 5-fold stratified CV and a single held-out test split. ECG classification targets PTB-XL 100 Hz 12-lead signals across 5 superclasses (NORM, MI, STTC, CD, HYP).
+            Dual tabular screening combines the <strong>UCI 4-Cohort</strong> benchmark (n=918 deduplicated rows, 8 models compared via 5-fold stratified CV; Soft-Voting Ensemble with KernelSHAP probability attributions) and <strong>Cardio 70K</strong> (n=68,597 cleaned rows, 5 models compared; XGBoost with native TreeSHAP log-odds attributions). ECG classification targets PTB-XL 100 Hz 12-lead signals across 5 superclasses (NORM, MI, STTC, CD, HYP).
           </p>
         </div>
         <div className="studio-card p-5">
-          <h2 className="text-base font-semibold text-[#101410]">Safety First</h2>
+          <h2 className="text-base font-semibold text-[#101410]">Safety &amp; Security</h2>
           <p className="mt-2 text-xs leading-relaxed text-[#5E5E61]">
-            CardioAssist is <strong>not a medical diagnosis tool</strong>. Whenever current chest pain or trouble breathing is reported, no score is displayed and the user is urged to seek immediate emergency care (<strong>112</strong> in India).
+            CardioAssist is <strong>not a medical diagnosis tool</strong>. Whenever current chest pain or trouble breathing is reported, no score is displayed and the user is urged to seek immediate emergency care (<strong>112</strong> in India). Accounts support Argon2id passwords, optional Google SSO, 2-step 6-digit Verification PIN, strict RBAC, and expiring read-only doctor share links.
           </p>
         </div>
       </div>
