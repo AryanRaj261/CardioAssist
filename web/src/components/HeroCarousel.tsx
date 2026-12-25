@@ -276,7 +276,7 @@ export function HeroCarousel({
         id: "shap",
         eyebrow: "Explainability",
         title: "Top 5 SHAP\nRisk Factors",
-        metric: "Log-odds units",
+        metric: "Prob. / log-odds",
         desc: "See exactly which clinical or lifestyle features pushed your screening estimate higher or lower.",
         ctaLabel: "Open Risk Check",
         href: "/assess",
@@ -285,7 +285,7 @@ export function HeroCarousel({
         properties: [
           { label: "Models", value: "UCI 4-Cohort & Cardio 70K" },
           { label: "Method", value: "KernelSHAP / TreeSHAP" },
-          { label: "Output Units", value: "Log-odds contribution" },
+          { label: "Output Units", value: "Probability (UCI) / Log-odds (70K)" },
           { label: "Inputs", value: "13 clinical or 11 lifestyle" },
         ],
         highlights: [
