@@ -764,40 +764,43 @@ export function HeroCarousel({
             </div>
           </header>
         ) : (
-          <header className="flex items-center justify-between px-5 pb-4 pt-5">
-            <Link href="/" className="inline-flex items-center gap-2 transition hover:opacity-90" aria-label="CardioAssist home">
+          <header className="flex items-center justify-between gap-2 px-4 pb-3 pt-4 sm:px-5 sm:pb-4 sm:pt-5">
+            <Link href="/" className="inline-flex shrink-0 items-center gap-2 transition hover:opacity-90" aria-label="CardioAssist home">
               <CardioLogoMark className="h-7 w-7 drop-shadow-[0_2px_6px_rgba(8,72,45,0.22)]" />
-              <span className="font-display text-lg font-bold leading-none tracking-[-0.03em]">
+              <span className="font-display text-[17px] font-bold leading-none tracking-[-0.03em]">
                 <span className="text-[#101410]">Cardio</span>
                 <span className="text-[#08482D]">Assist</span>
               </span>
             </Link>
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <ThemeToggle compact />
               {user ? (
                 <>
                   <Link
-                    href={user.role === "admin" ? "/admin" : "/dashboard"}
-                    className="btn-forest rounded-full px-3.5 py-1.5 text-xs font-semibold"
+                    href={user.role === "admin" ? "/admin" : user.role === "manager" ? "/manager" : "/dashboard"}
+                    className="btn-forest whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold"
                   >
-                    {user.role === "admin" ? "Admin" : "Dashboard"}
+                    {user.role === "admin" ? "Admin" : user.role === "manager" ? "Manager" : "Dashboard"}
                   </Link>
                   <button
                     type="button"
                     onClick={() => void handleLogout()}
-                    className="rounded-full border border-[#08482D]/20 bg-white px-3 py-1.5 text-xs font-medium text-[#101410]"
+                    className="whitespace-nowrap rounded-full border border-[#08482D]/20 bg-white px-2.5 py-1.5 text-xs font-medium text-[#101410]"
                   >
-                    Log out
+                    Exit
                   </button>
                 </>
               ) : (
                 <>
-                  <Link href="/login" className="text-sm font-medium text-[#101410]">
+                  <Link
+                    href="/login"
+                    className="whitespace-nowrap rounded-full border border-[#08482D]/15 bg-white px-3 py-1.5 text-xs font-semibold text-[#101410]"
+                  >
                     Log in
                   </Link>
                   <Link
                     href="/signup"
-                    className="btn-forest rounded-full px-4 py-1.5 text-sm font-medium"
+                    className="btn-forest whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold"
                   >
                     Sign up
                   </Link>

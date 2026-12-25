@@ -97,11 +97,11 @@ export function AiAssistantWidget() {
     }
   }
 
-  // Place on bottom-left on `/` so it never overlaps the live status chip on bottom-right.
-  const sideClass = pathname === "/" ? "left-5" : "right-5";
+  // Keep bottom-left on `/` so it never overlaps the status chip; clear mobile bottom dock on inner pages.
+  const sideClass = pathname === "/" ? "left-4 sm:left-5 bottom-5" : "right-4 sm:right-5 bottom-24 lg:bottom-5";
 
   return (
-    <div className={`fixed bottom-5 ${sideClass} z-50 flex flex-col ${pathname === "/" ? "items-start" : "items-end"} gap-3`}>
+    <div className={`fixed ${sideClass} z-50 flex flex-col ${pathname === "/" ? "items-start" : "items-end"} gap-3`}>
       {open && (
         <div
           role="dialog"

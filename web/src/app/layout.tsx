@@ -3,6 +3,7 @@ import { Caveat, Inter, Inter_Tight } from "next/font/google";
 import { AiAssistantWidget } from "@/components/AiAssistantWidget";
 import { AuthProvider } from "@/components/AuthProvider";
 import { Footer } from "@/components/Footer";
+import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Navbar } from "@/components/Navbar";
 import "./globals.css";
 
@@ -65,6 +66,7 @@ export default function RootLayout({
           <Navbar />
           {children}
           <Footer />
+          <MobileBottomNav />
           <AiAssistantWidget />
         </AuthProvider>
       </body>

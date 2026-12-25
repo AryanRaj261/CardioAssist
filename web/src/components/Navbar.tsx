@@ -25,6 +25,28 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
 ];
 
+const DRAWER_GROUPS = [
+  {
+    title: "Screening & AI Tools",
+    items: [
+      { href: "/dashboard", label: "Dashboard" },
+      { href: "/assess", label: "Risk Check (UCI & 70K)" },
+      { href: "/report-reader", label: "Lab Report Reader" },
+      { href: "/ecg", label: "12-Lead ECG Grad-CAM" },
+      { href: "/chat", label: "Guideline RAG Chat" },
+    ],
+  },
+  {
+    title: "Results & Info",
+    items: [
+      { href: "/history", label: "History & Exports" },
+      { href: "/metrics", label: "Model Benchmarks" },
+      { href: "/about", label: "About CardioAssist" },
+      { href: "/profile", label: "Profile & Security PIN" },
+    ],
+  },
+];
+
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
@@ -39,6 +61,20 @@ export function Navbar() {
       .catch(() => setUser(null));
   }, [pathname]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [menuOpen]);
+
   if (pathname === "/") {
     return null;
   }
@@ -46,32 +82,35 @@ export function Navbar() {
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setUser(null);
+    setMenuOpen(false);
     router.push("/login");
     router.refresh();
   }
 
   return (
-    <nav className="border-b border-[#08482D]/10 bg-[#F5F8EF]/95 backdrop-blur">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-5">
+    <>
+      <nav className="sticky top-0 z-40 border-b border-[#08482D]/10 bg-[#F5F8EF]/90 backdrop-blur-xl">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-6">
           <Link
             href="/"
-            className="flex items-center transition hover:opacity-90"
+            className="flex shrink-0 items-center transition hover:opacity-90"
             aria-label="CardioAssist home"
           >
-            <CardioWordmark iconClassName="h-7 w-7" textClassName="text-[18px]" />
+            <CardioWordmark iconClassName="h-7 w-7" textClassName="text-[17px] sm:text-[18px]" />
           </Link>
-          <div className="hidden items-center gap-1 lg:flex">
+
+          {/* Desktop centered pill rail */}
+          <div className="hidden items-center gap-0.5 rounded-full border border-[#08482D]/12 bg-white/75 p-1 lg:flex">
             {NAV_LINKS.map((item) => {
-              const active = pathname === item.href;
+              const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
                     active
-                      ? "bg-[#DAE7C7] text-[#08482D]"
-                      : "text-[#5E5E61] hover:bg-[#DAE7C7]/50 hover:text-[#08482D]"
+                      ? "bg-[#08482D] text-[#F5F8EF] shadow-sm"
+                      : "text-[#5E5E61] hover:bg-[#DAE7C7]/60 hover:text-[#08482D]"
                   }`}
                 >
                   {item.label}
@@ -81,7 +120,7 @@ export function Navbar() {
             {(user?.role === "manager" || user?.role === "admin") && (
               <Link
                 href="/manager"
-                className={`ml-1 rounded-full px-3 py-1.5 text-sm font-medium transition ${
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
                   pathname.startsWith("/manager")
                     ? "bg-[#DAE7C7] text-[#08482D]"
                     : "text-[#08482D] hover:bg-[#DAE7C7]/60"
@@ -93,111 +132,192 @@ export function Navbar() {
             {user?.role === "admin" && (
               <Link
                 href="/admin"
-                className={`ml-1 rounded-full px-3 py-1.5 text-sm font-semibold transition ${
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-semibold transition ${
                   pathname.startsWith("/admin")
                     ? "bg-[#08482D] text-[#DAE7C7]"
-                    : "border border-[#08482D]/25 bg-white text-[#08482D] hover:bg-[#DAE7C7]/60"
+                    : "border border-[#08482D]/25 bg-[#DAE7C7]/50 text-[#08482D] hover:bg-[#DAE7C7]"
                 }`}
               >
-                Admin Side
+                Admin
               </Link>
             )}
           </div>
-        </div>
 
-        <div className="flex items-center gap-2">
-          <ThemeToggle compact />
-          {user ? (
-            <>
-              <Link
-                href="/profile"
-                className="hidden rounded-full border border-[#08482D]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#08482D] hover:bg-[#DAE7C7]/40 sm:inline-block"
-              >
-                Profile
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="hidden rounded-full border border-[#08482D]/20 bg-white px-3.5 py-1.5 text-xs font-medium text-[#101410] hover:bg-[#DAE7C7]/40 sm:inline-block"
-              >
-                Log out
-              </button>
-            </>
-          ) : (
-            <div className="hidden items-center gap-2 sm:flex">
-              <Link
-                href="/login"
-                className="rounded-full border border-[#08482D]/15 bg-white px-4 py-1.5 text-sm font-medium text-[#101410] hover:bg-[#DAE7C7]/40"
-              >
-                Log in
-              </Link>
-              <Link
-                href="/signup"
-                className="btn-forest rounded-full px-4 py-1.5 text-sm font-medium"
-              >
-                Sign up
-              </Link>
-            </div>
-          )}
-
-          <button
-            type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen((o) => !o)}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#08482D]/20 bg-white text-[#101410] lg:hidden"
-          >
-            {menuOpen ? "✕" : "☰"}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile navigation drawer */}
-      {menuOpen && (
-        <div className="animate-fade-up border-t border-[#08482D]/10 px-4 pb-4 pt-3 lg:hidden">
-          <div className="flex flex-col gap-1">
-            {NAV_LINKS.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-lg px-3 py-2 text-sm font-medium ${
-                  pathname === item.href
-                    ? "bg-[#DAE7C7] text-[#08482D]"
-                    : "text-[#101410] hover:bg-[#DAE7C7]/40"
-                }`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            {user?.role === "admin" && (
-              <Link
-                href="/admin"
-                className="rounded-lg bg-[#08482D] px-3 py-2 text-sm font-semibold text-[#DAE7C7]"
-              >
-                Admin Side
-              </Link>
-            )}
-            <div className="mt-2 flex gap-2 border-t border-[#08482D]/10 pt-3 sm:hidden">
-              {user ? (
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle compact />
+            {user ? (
+              <>
+                <Link
+                  href="/profile"
+                  className="hidden rounded-full border border-[#08482D]/15 bg-white px-3 py-1.5 text-xs font-medium text-[#08482D] hover:bg-[#DAE7C7]/40 sm:inline-flex"
+                >
+                  Profile
+                </Link>
                 <button
                   onClick={handleLogout}
-                  className="w-full rounded-full border border-[#08482D]/20 bg-white py-2 text-xs font-semibold text-[#101410]"
+                  className="hidden rounded-full border border-[#08482D]/20 bg-white px-3.5 py-1.5 text-xs font-medium text-[#101410] hover:bg-[#DAE7C7]/40 sm:inline-flex"
                 >
-                  Log out ({user.email})
+                  Log out
                 </button>
+              </>
+            ) : (
+              <div className="hidden items-center gap-2 sm:flex">
+                <Link
+                  href="/login"
+                  className="rounded-full border border-[#08482D]/15 bg-white px-4 py-1.5 text-xs font-semibold text-[#101410] hover:bg-[#DAE7C7]/40"
+                >
+                  Log in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="btn-forest rounded-full px-4 py-1.5 text-xs font-semibold"
+                >
+                  Sign up
+                </Link>
+              </div>
+            )}
+
+            <button
+              type="button"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((o) => !o)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#08482D]/20 bg-white text-[#101410] transition hover:bg-[#DAE7C7]/40 lg:hidden"
+            >
+              {menuOpen ? (
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
+                  <path d="M6 6l12 12M18 6L6 18" />
+                </svg>
               ) : (
-                <>
-                  <Link href="/login" className="flex-1 rounded-full border border-[#08482D]/20 bg-white py-2 text-center text-xs font-semibold text-[#101410]">
-                    Log in
-                  </Link>
-                  <Link href="/signup" className="btn-forest flex-1 rounded-full py-2 text-center text-xs font-semibold">
-                    Sign up
-                  </Link>
-                </>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" className="h-5 w-5" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h12" />
+                </svg>
               )}
-            </div>
+            </button>
           </div>
         </div>
+      </nav>
+
+      {/* Smooth right slide-over mobile drawer */}
+      {menuOpen && (
+        <div
+          className="fixed inset-0 z-50 lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation drawer"
+        >
+          <button
+            type="button"
+            aria-label="Close drawer"
+            onClick={() => setMenuOpen(false)}
+            className="absolute inset-0 bg-black/45 backdrop-blur-[2px]"
+          />
+          <aside className="mobile-sheet animate-drawer-in absolute inset-y-0 right-0 flex w-[84vw] max-w-xs flex-col overflow-y-auto px-5 py-4 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-[#08482D]/12 pb-3.5">
+              <CardioWordmark iconClassName="h-6 w-6" textClassName="text-[16px]" />
+              <button
+                type="button"
+                aria-label="Close menu"
+                onClick={() => setMenuOpen(false)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#08482D]/20 bg-white text-[#101410]"
+              >
+                ✕
+              </button>
+            </div>
+
+            {user && (
+              <div className="mt-3 rounded-2xl border border-[#08482D]/12 bg-[#DAE7C7]/45 px-3.5 py-2.5">
+                <p className="truncate text-xs font-semibold text-[#101410]">{user.email}</p>
+                <span className="mt-1 inline-flex rounded-full bg-[#08482D] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#DAE7C7]">
+                  {user.role}
+                </span>
+              </div>
+            )}
+
+            <div className="mt-4 flex-1 space-y-5">
+              {DRAWER_GROUPS.map((group) => (
+                <div key={group.title}>
+                  <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#5E5E61]">
+                    {group.title}
+                  </p>
+                  <div className="space-y-1">
+                    {group.items.map((item) => {
+                      const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                      return (
+                        <Link
+                          key={item.href}
+                          href={item.href}
+                          className={`flex min-h-[44px] items-center justify-between rounded-xl px-3.5 py-2 text-sm font-medium transition ${
+                            active
+                              ? "bg-[#08482D] text-[#F5F8EF]"
+                              : "text-[#101410] hover:bg-[#DAE7C7]/50"
+                          }`}
+                        >
+                          <span>{item.label}</span>
+                          {active && <span className="h-1.5 w-1.5 rounded-full bg-[#DAE7C7]" />}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ))}
+
+              {(user?.role === "manager" || user?.role === "admin") && (
+                <div>
+                  <p className="mb-1.5 px-2 text-[10px] font-semibold uppercase tracking-wider text-[#5E5E61]">
+                    Operations
+                  </p>
+                  <div className="space-y-1">
+                    <Link
+                      href="/manager"
+                      className="flex min-h-[44px] items-center justify-between rounded-xl bg-[#DAE7C7]/60 px-3.5 py-2 text-sm font-semibold text-[#08482D]"
+                    >
+                      <span>Manager Dashboard</span>
+                      <span>›</span>
+                    </Link>
+                    {user.role === "admin" && (
+                      <Link
+                        href="/admin"
+                        className="flex min-h-[44px] items-center justify-between rounded-xl bg-[#08482D] px-3.5 py-2 text-sm font-semibold text-[#DAE7C7]"
+                      >
+                        <span>Admin Control Console</span>
+                        <span>›</span>
+                      </Link>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <div className="mt-5 border-t border-[#08482D]/12 pt-3.5">
+              {user ? (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="min-h-[44px] w-full rounded-full border border-[#08482D]/20 bg-white text-xs font-semibold text-[#101410]"
+                >
+                  Log out
+                </button>
+              ) : (
+                <div className="flex gap-2">
+                  <Link
+                    href="/login"
+                    className="flex min-h-[44px] flex-1 items-center justify-center rounded-full border border-[#08482D]/20 bg-white text-xs font-semibold text-[#101410]"
+                  >
+                    Log in
+                  </Link>
+                  <Link
+                    href="/signup"
+                    className="btn-forest flex min-h-[44px] flex-1 items-center justify-center rounded-full text-xs font-semibold"
+                  >
+                    Sign up
+                  </Link>
+                </div>
+              )}
+            </div>
+          </aside>
+        </div>
       )}
-    </nav>
+    </>
   );
 }

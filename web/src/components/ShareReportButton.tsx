@@ -71,7 +71,7 @@ export function ShareReportButton({ assessmentId }: { assessmentId: string }) {
       </button>
 
       {open && (
-        <div className="studio-card absolute right-0 z-30 mt-2 w-72 space-y-3 p-4 text-left shadow-lg">
+        <div className="studio-card fixed inset-x-4 bottom-24 z-50 space-y-3 p-4 text-left shadow-xl sm:absolute sm:inset-x-auto sm:bottom-auto sm:right-0 sm:z-30 sm:mt-2 sm:w-72 sm:shadow-lg">
           <div className="flex items-center justify-between">
             <p className="text-xs font-semibold text-[#101410]">
               Expiring Doctor Share Link
