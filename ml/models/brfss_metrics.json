@@ -1,0 +1,278 @@
+{
+  "model_version": "brfss3-xgboost-20261225",
+  "selected_model": "xgboost",
+  "selected_model_class": "XGBClassifier",
+  "trained_at": "2026-12-25T19:48:12.220828+00:00",
+  "sklearn_version": "1.7.2",
+  "random_seed": 42,
+  "dataset": {
+    "source": "CDC BRFSS Combined 3-Cohort (2015 + 2020 + 2021)",
+    "raw_rows": 882329,
+    "cohort_raw_counts": {
+      "BRFSS_2015": 253680,
+      "BRFSS_2020": 319795,
+      "BRFSS_2021": 308854
+    },
+    "cohort_cleaned_counts": {
+      "BRFSS_2015": 253096,
+      "BRFSS_2020": 319666,
+      "BRFSS_2021": 308688
+    },
+    "cohort_positive_rates": {
+      "BRFSS_2015": 0.0942,
+      "BRFSS_2020": 0.0856,
+      "BRFSS_2021": 0.0809
+    },
+    "outliers_removed": 879,
+    "duplicates_removed": 0,
+    "rows_after_cleaning": 881450,
+    "positive_rate": 0.0864
+  },
+  "split": {
+    "train_rows": 705160,
+    "test_rows": 176290,
+    "cv_folds": 5,
+    "stratification": "cohort + target",
+    "selection_criterion": "Out-of-fold ROC-AUC on training split; threshold maximizes out-of-fold F1."
+  },
+  "features": [
+    "bmi",
+    "age_category",
+    "general_health",
+    "sex",
+    "diabetes",
+    "smoking",
+    "physical_activity",
+    "heavy_alcohol"
+  ],
+  "cv_comparison": {
+    "logistic_regression": {
+      "threshold": 0.17,
+      "oof_metrics": {
+        "recall": 0.5242,
+        "precision": 0.2926,
+        "f1": 0.3755,
+        "roc_auc": 0.8285,
+        "brier": 0.068
+      }
+    },
+    "hist_gradient_boosting": {
+      "threshold": 0.185,
+      "oof_metrics": {
+        "recall": 0.5356,
+        "precision": 0.2913,
+        "f1": 0.3774,
+        "roc_auc": 0.8305,
+        "brier": 0.0677
+      }
+    },
+    "mlp_neural_net": {
+      "threshold": 0.185,
+      "oof_metrics": {
+        "recall": 0.5364,
+        "precision": 0.2903,
+        "f1": 0.3767,
+        "roc_auc": 0.8299,
+        "brier": 0.0677
+      }
+    },
+    "xgboost": {
+      "threshold": 0.185,
+      "oof_metrics": {
+        "recall": 0.5392,
+        "precision": 0.2904,
+        "f1": 0.3775,
+        "roc_auc": 0.8307,
+        "brier": 0.0676
+      }
+    }
+  },
+  "held_out_test": {
+    "threshold": 0.185,
+    "recall": 0.5524,
+    "precision": 0.297,
+    "f1": 0.3863,
+    "roc_auc": 0.8335,
+    "brier_score": 0.0672,
+    "bootstrap_95_ci": {
+      "roc_auc": [
+        0.8308,
+        0.8366
+      ],
+      "f1": [
+        0.3817,
+        0.3919
+      ],
+      "recall": [
+        0.5462,
+        0.5604
+      ],
+      "precision": [
+        0.2926,
+        0.3023
+      ]
+    },
+    "confusion_matrix": {
+      "labels": [
+        "no_disease (0)",
+        "disease (1)"
+      ],
+      "matrix": [
+        [
+          141134,
+          19922
+        ],
+        [
+          6819,
+          8415
+        ]
+      ]
+    },
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.0067,
+        0.016,
+        0.0255,
+        0.0376,
+        0.0507,
+        0.0654,
+        0.0792,
+        0.094,
+        0.1113,
+        0.1279,
+        0.1449,
+        0.1648,
+        0.1856,
+        0.2054,
+        0.2262,
+        0.2493,
+        0.2716,
+        0.2964,
+        0.3204,
+        0.3437,
+        0.3713,
+        0.3981,
+        0.4269,
+        0.4568,
+        0.4869,
+        0.5174,
+        0.5494,
+        0.5826,
+        0.6165,
+        0.6484,
+        0.6781,
+        0.7101,
+        0.7426,
+        0.7732,
+        0.8041,
+        0.8377,
+        0.8706,
+        0.9064,
+        0.947,
+        0.9987,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.0756,
+        0.1423,
+        0.2022,
+        0.2661,
+        0.3238,
+        0.3792,
+        0.4304,
+        0.4744,
+        0.5212,
+        0.5626,
+        0.5965,
+        0.6355,
+        0.6722,
+        0.7038,
+        0.7326,
+        0.7626,
+        0.7871,
+        0.8113,
+        0.8325,
+        0.8518,
+        0.8729,
+        0.8906,
+        0.9084,
+        0.9223,
+        0.933,
+        0.9416,
+        0.9504,
+        0.9598,
+        0.9664,
+        0.9721,
+        0.9769,
+        0.9811,
+        0.9845,
+        0.9874,
+        0.9898,
+        0.9925,
+        0.9946,
+        0.9964,
+        0.9981,
+        1.0,
+        1.0
+      ]
+    },
+    "calibration_curve": {
+      "mean_predicted_probability": [
+        0.0036,
+        0.0064,
+        0.0108,
+        0.018,
+        0.0307,
+        0.0509,
+        0.0809,
+        0.1255,
+        0.1937,
+        0.3417
+      ],
+      "fraction_of_positives": [
+        0.0037,
+        0.0062,
+        0.0108,
+        0.0185,
+        0.0271,
+        0.053,
+        0.0804,
+        0.1237,
+        0.193,
+        0.3478
+      ]
+    },
+    "per_cohort": {
+      "BRFSS_2015": {
+        "n": 50619,
+        "positive_rate": 0.0942,
+        "roc_auc": 0.8294,
+        "f1": 0.3982,
+        "recall": 0.5704,
+        "precision": 0.3059,
+        "brier_score": 0.0725
+      },
+      "BRFSS_2020": {
+        "n": 63933,
+        "positive_rate": 0.0856,
+        "roc_auc": 0.8336,
+        "f1": 0.3864,
+        "recall": 0.5384,
+        "precision": 0.3013,
+        "brier_score": 0.0665
+      },
+      "BRFSS_2021": {
+        "n": 61738,
+        "positive_rate": 0.0809,
+        "roc_auc": 0.8366,
+        "f1": 0.375,
+        "recall": 0.5505,
+        "precision": 0.2844,
+        "brier_score": 0.0637
+      }
+    }
+  },
+  "disclaimer": "Educational screening aid trained on combined public CDC BRFSS cohorts (2015, 2020, 2021) \u2014 not a medical diagnosis tool."
+}

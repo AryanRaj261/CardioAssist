@@ -101,11 +101,29 @@ CardioAssist serves **two live screening models** with real SHAP explanations, s
 - **Explainability:** Exact native XGBoost TreeSHAP (`pred_contribs=True`, `log-odds` units) on `POST /predict/lifestyle`
 - **Why Both?** Demonstrates the bias–variance and dataset-size tradeoff across three benchmarks: single-center Cleveland (`n=303`, wide CI) → multi-center UCI 4-Cohort (`n=918`, Soft-Voting Ensemble wins) → large-scale Cardio 70K (`n=68,597`, XGBoost wins with tight `±0.008` 95% CI).
 
+### 3. Population Survey Model — CDC BRFSS 3-Cohort (`ml/models/brfss_metrics.json`)
+
+- **Datasets Combined (882,329 raw → 881,450 cleaned rows):**
+  - **BRFSS 2015** (`heart_disease_health_indicators_BRFSS2015.csv`): 253,096 cleaned rows (pos rate `9.42%`)
+  - **BRFSS 2020** (`heart_2020_cleaned.csv`, Zenodo): 319,666 cleaned rows (pos rate `8.56%`)
+  - **BRFSS 2021** (`CVD_cleaned.csv`, Alphiree): 308,688 cleaned rows (pos rate `8.09%`)
+  - *Note:* Distinct respondents sharing rounded feature tuples are intentionally preserved (no subset deduplication) to keep true population priors (`8.64%`) and probability calibration intact.
+- **Harmonized Features (8 universal, zero cohort missingness):** `age_category` (1–13), `bmi`, `general_health` (1–5), `sex`, `diabetes` (0/1/2), `smoking`, `physical_activity`, `heavy_alcohol`
+- **5-Fold Stratified CV (4 models, stratified by cohort + target, train split 705,160 rows):**
+  - `xgboost`: OOF ROC-AUC **`0.8307`**, F1 **`0.3775`**, Recall **`0.5392`**, Brier **`0.0676`** *(selected, threshold `0.18`, `brfss3-xgboost-20261225`)*
+  - `hist_gradient_boosting`: OOF ROC-AUC `0.8305`, F1 `0.3774`, Brier `0.0677`
+  - `mlp_neural_net`: OOF ROC-AUC `0.8299`, F1 `0.3767`, Brier `0.0677`
+  - `logistic_regression`: OOF ROC-AUC `0.8285`, F1 `0.3755`, Brier `0.0680`
+- **Held-Out Test (`n=176,290`):** ROC-AUC **`0.8335`** (95% CI **`[0.8308, 0.8366]`**), F1 **`0.3863`**, Recall **`0.5524`**, Precision **`0.2970`**, Brier **`0.0672`**
+- **Per-Cohort Test Breakdown:** BRFSS 2015 AUC **`0.8294`** (`n=50,619`) · BRFSS 2020 AUC **`0.8336`** (`n=63,933`) · BRFSS 2021 AUC **`0.8366`** (`n=61,738`)
+- **Explainability:** Exact native XGBoost TreeSHAP (`pred_contribs=True`, `log-odds` units) on `POST /predict/population`
+
 ### Retraining
 
 ```bash
-python ml/train.py                  # UCI 4-Cohort -> ml/models/tabular.joblib
-python ml/training/train_cardio70k.py  # Cardio 70K   -> ml/models/cardio70k.joblib
+python ml/train.py                     # UCI 4-Cohort (918 rows)      -> ml/models/tabular.joblib
+python ml/training/train_cardio70k.py  # Cardio 70K (68,597 rows)     -> ml/models/cardio70k.joblib
+python ml/training/train_brfss.py      # BRFSS 3-Cohort (881,450 rows)-> ml/models/brfss.joblib
 ```
 
 ## Database Tables

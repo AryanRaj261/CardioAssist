@@ -47,6 +47,10 @@ async def lifespan(app: FastAPI):
     app.state.lifestyle_predictor = (
         load_tabular_model(lifestyle_path) if lifestyle_path.is_file() else None
     )
+    brfss_path = settings.model_dir / "brfss.joblib"
+    app.state.brfss_predictor = (
+        load_tabular_model(brfss_path) if brfss_path.is_file() else None
+    )
     app.state.ecg_service = EcgInferenceService(settings.model_dir / "ecg_cnn.pt")
 
     logger.info(

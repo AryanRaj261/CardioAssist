@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from app.core.security import get_optional_verified_user_id, verify_internal_secret
 from app.database.models import Assessment
 from app.database.session import SessionLocal
+from app.schemas.brfss import BrfssPredictionRequest
 from app.schemas.lifestyle import LifestylePredictionRequest
 from app.schemas.predict import (
     PredictionRequest,
@@ -232,6 +233,97 @@ def simulate_lifestyle_risk(
         extra={
             "safe_fields": {
                 "endpoint": "/predict/lifestyle/simulate",
+                "model_version": result.model_version,
+                "model_type": result.model_type,
+                "persisted": False,
+            }
+        },
+    )
+    return result
+
+
+@router.post(
+    "/predict/population",
+    response_model=PredictionResponse | UrgentSymptomResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+def predict_population_risk(
+    request: Request,
+    payload: BrfssPredictionRequest,
+    user_id: uuid.UUID | None = Depends(get_optional_verified_user_id),
+) -> PredictionResponse | UrgentSymptomResponse:
+    """Predict risk using the 881K combined CDC BRFSS (2015+2020+2021) XGBoost model with TreeSHAP."""
+    if payload.chest_pain_now or payload.trouble_breathing:
+        logger.info(
+            "Urgent symptom alert returned",
+            extra={"safe_fields": {"endpoint": "/predict/population", "urgent": True}},
+        )
+        return UrgentSymptomResponse()
+
+    predictor: TabularPredictor | None = getattr(
+        request.app.state, "brfss_predictor", None
+    )
+    if predictor is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="BRFSS population model not loaded. Run python ml/training/train_brfss.py.",
+        )
+
+    raw = payload.model_dump(exclude={"chest_pain_now", "trouble_breathing"})
+    result = predictor.predict(raw)
+    assessment_id = (
+        _persist_assessment(user_id, raw, result, "/predict/population")
+        if user_id is not None
+        else None
+    )
+    logger.info(
+        "Population prediction completed",
+        extra={
+            "safe_fields": {
+                "endpoint": "/predict/population",
+                "model_version": result.model_version,
+                "model_type": result.model_type,
+                "persisted": assessment_id is not None,
+            }
+        },
+    )
+    return result.model_copy(update={"assessment_id": assessment_id}) if assessment_id else result
+
+
+@router.post(
+    "/predict/population/simulate",
+    response_model=PredictionResponse | UrgentSymptomResponse,
+    dependencies=[Depends(verify_internal_secret)],
+)
+def simulate_population_risk(
+    request: Request,
+    payload: BrfssPredictionRequest,
+) -> PredictionResponse | UrgentSymptomResponse:
+    """Stateless what-if simulation on the 881K combined BRFSS XGBoost model (never saved)."""
+    if payload.chest_pain_now or payload.trouble_breathing:
+        logger.info(
+            "Urgent symptom alert returned",
+            extra={"safe_fields": {"endpoint": "/predict/population/simulate", "urgent": True}},
+        )
+        return UrgentSymptomResponse()
+
+    predictor: TabularPredictor | None = getattr(
+        request.app.state, "brfss_predictor", None
+    )
+    if predictor is None:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="BRFSS population model not loaded. Run python ml/training/train_brfss.py.",
+        )
+
+    raw = payload.model_dump(exclude={"chest_pain_now", "trouble_breathing"})
+    result = predictor.predict(raw)
+
+    logger.info(
+        "Population simulation completed",
+        extra={
+            "safe_fields": {
+                "endpoint": "/predict/population/simulate",
                 "model_version": result.model_version,
                 "model_type": result.model_type,
                 "persisted": False,

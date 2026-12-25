@@ -60,6 +60,13 @@ SENSITIVE_KEYS = frozenset(
         "smoke",
         "alco",
         "active",
+        # BRFSS 3-cohort population survey fields
+        "age_category",
+        "general_health",
+        "diabetes",
+        "smoking",
+        "physical_activity",
+        "heavy_alcohol",
         "ecg",
         "report",
         "chest_pain_now",

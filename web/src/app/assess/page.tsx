@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { LifestyleScreening } from "@/components/LifestyleScreening";
+import { PopulationScreening } from "@/components/PopulationScreening";
 import { RiskGauge } from "@/components/RiskGauge";
 import { ResultAnalytics } from "@/components/ResultAnalytics";
 import { ShapChart, type ShapFactor } from "@/components/ShapChart";
@@ -47,9 +48,10 @@ export default function AssessPage() {
   const [submittedInputs, setSubmittedInputs] = useState<ClinicalInputs | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState<"clinical" | "lifestyle">("clinical");
+  const [mode, setMode] = useState<"clinical" | "lifestyle" | "population">("clinical");
   const [cohortRate, setCohortRate] = useState<number | undefined>(undefined);
   const [cohort70kRate, setCohort70kRate] = useState<number | undefined>(undefined);
+  const [cohortBrfssRate, setCohortBrfssRate] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     fetch("/api/metrics", { cache: "no-store" })
@@ -59,6 +61,8 @@ export default function AssessPage() {
         if (typeof rate === "number") setCohortRate(rate);
         const rate70k = d?.cardio70k?.dataset?.positive_rate;
         if (typeof rate70k === "number") setCohort70kRate(rate70k);
+        const rateBrfss = d?.brfss?.dataset?.positive_rate;
+        if (typeof rateBrfss === "number") setCohortBrfssRate(rateBrfss);
       })
       .catch(() => undefined);
   }, []);
@@ -83,6 +87,8 @@ export default function AssessPage() {
     const params = new URLSearchParams(window.location.search);
     if (params.get("mode") === "lifestyle") {
       setMode("lifestyle");
+    } else if (params.get("mode") === "population") {
+      setMode("population");
     }
     if (window.location.hash === "#safety-check") {
       document.getElementById("safety-check")?.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -232,13 +238,13 @@ export default function AssessPage() {
     <main className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
       <div className="animate-fade-up">
         <span className="inline-flex rounded-full bg-[#DAE7C7] px-3 py-0.5 text-xs font-medium text-[#08482D]">
-          Dual Real ML Models · SHAP Explained
+          3 Real ML Models · 950,965 Cleaned Rows Total · SHAP Explained
         </span>
         <h1 className="font-display mt-2 text-3xl font-bold text-[#101410]">
           Heart Disease Risk Screening
         </h1>
         <p className="mt-1 text-sm text-[#5E5E61]">
-          Choose between the 4-hospital UCI clinical stress-test ensemble (918 rows) or the large-scale everyday vitals XGBoost model (68,597 cleaned rows).
+          Choose from UCI 4-Cohort clinical stress-test (918 rows), Cardio 70K everyday vitals (68,597 rows), or combined CDC BRFSS 2015+2020+2021 population screening (881,450 rows).
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -251,7 +257,7 @@ export default function AssessPage() {
                 : "border border-[#08482D]/20 bg-white text-[#08482D] hover:bg-[#DAE7C7]/50"
             }`}
           >
-            Clinical Stress-Test (UCI 4-Cohort · 918)
+            Clinical Stress-Test (UCI · 918)
           </button>
           <button
             type="button"
@@ -262,7 +268,18 @@ export default function AssessPage() {
                 : "border border-[#08482D]/20 bg-white text-[#08482D] hover:bg-[#DAE7C7]/50"
             }`}
           >
-            Everyday Vitals (Cardio 70K · XGBoost)
+            Everyday Vitals (Cardio 70K · 68.6K)
+          </button>
+          <button
+            type="button"
+            onClick={() => setMode("population")}
+            className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+              mode === "population"
+                ? "bg-[#08482D] text-white"
+                : "border border-[#08482D]/20 bg-white text-[#08482D] hover:bg-[#DAE7C7]/50"
+            }`}
+          >
+            Population Survey (BRFSS · 881K)
           </button>
         </div>
       </div>
@@ -270,6 +287,10 @@ export default function AssessPage() {
       {mode === "lifestyle" ? (
         <div className="mt-6">
           <LifestyleScreening cohortRate={cohort70kRate} />
+        </div>
+      ) : mode === "population" ? (
+        <div className="mt-6">
+          <PopulationScreening cohortRate={cohortBrfssRate} />
         </div>
       ) : (
       <>

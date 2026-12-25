@@ -46,12 +46,14 @@ interface TabularMetrics {
     per_cohort?: Record<
       string,
       {
-        test_rows: number;
+        n?: number;
+        test_rows?: number;
         positive_rate: number;
         roc_auc: number | null;
         recall: number;
         precision: number;
         f1: number;
+        brier_score?: number;
       }
     >;
     roc_curve?: { fpr: number[]; tpr: number[] };
@@ -67,6 +69,7 @@ interface TabularMetrics {
 export default function MetricsPage() {
   const [tabular, setTabular] = useState<TabularMetrics | null>(null);
   const [cardio70k, setCardio70k] = useState<TabularMetrics | null>(null);
+  const [brfss, setBrfss] = useState<TabularMetrics | null>(null);
   const [ecg, setEcg] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -77,6 +80,7 @@ export default function MetricsPage() {
       .then((d) => {
         setTabular(d.tabular ?? null);
         setCardio70k(d.cardio70k ?? null);
+        setBrfss(d.brfss ?? null);
         setEcg(d.ecg ?? null);
       })
       .catch(() => setError("Unable to load saved metrics."))
@@ -367,6 +371,112 @@ export default function MetricsPage() {
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-[#101410]">
                       #{rank + 1} {name} {name === cardio70k.selected_model ? "★ Selected" : ""}
+                    </span>
+                    <span className="font-mono font-semibold text-[#08482D]">
+                      AUC {m.oof_metrics.roc_auc.toFixed(4)}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-[11px] text-[#5E5E61]">
+                    F1 {m.oof_metrics.f1.toFixed(4)} · Recall {m.oof_metrics.recall.toFixed(4)} · Prec {m.oof_metrics.precision.toFixed(4)} · Brier {m.oof_metrics.brier.toFixed(4)} · Thr {m.threshold.toFixed(2)}
+                  </p>
+                </div>
+              ))}
+          </div>
+        </section>
+      )}
+
+      {brfss && !loading && (
+        <section className="studio-card animate-fade-up animate-stagger-2 mt-6 space-y-6 p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span className="inline-flex rounded-full bg-[#DAE7C7] px-3 py-0.5 text-[11px] font-semibold text-[#08482D]">
+                Large-Scale Population Model · {brfss.dataset.rows_after_cleaning?.toLocaleString() ?? "881,450"} Rows
+              </span>
+              <h2 className="font-display mt-1.5 text-xl font-bold text-[#101410]">
+                CDC BRFSS Combined 3-Cohort (2015 + 2020 + 2021)
+              </h2>
+              <p className="mt-0.5 text-xs text-[#5E5E61]">
+                {brfss.dataset.source} · Positive rate {(brfss.dataset.positive_rate * 100).toFixed(2)}% · Active: <code>{brfss.model_version}</code>
+              </p>
+            </div>
+            <span className="rounded-full border border-[#08482D]/20 bg-white px-3 py-1 text-[11px] font-semibold text-[#08482D]">
+              Test split: {brfss.split?.test_rows.toLocaleString()} rows
+            </span>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {(
+              [
+                ["ROC-AUC", brfss.held_out_test.roc_auc, "roc_auc"],
+                ["Recall", brfss.held_out_test.recall, "recall"],
+                ["Precision", brfss.held_out_test.precision, "precision"],
+                ["F1 Score", brfss.held_out_test.f1, "f1"],
+                ["Brier Score", brfss.held_out_test.brier_score, null],
+              ] as const
+            ).map(([label, val, ciKey]) => {
+              const ci = ciKey ? brfss.held_out_test.bootstrap_95_ci?.[ciKey] : undefined;
+              return (
+                <div key={label} className="rounded-xl border border-[#08482D]/12 bg-[#F5F8EF] p-3.5 text-center">
+                  <p className="text-[11px] font-medium text-[#5E5E61]">{label} (test)</p>
+                  <p className="font-display mt-1 text-2xl font-bold text-[#08482D]">
+                    {Number(val).toFixed(4)}
+                  </p>
+                  {ci && (
+                    <p className="mt-0.5 font-mono text-[10px] text-[#5E5E61]">
+                      95% CI [{ci[0].toFixed(3)}, {ci[1].toFixed(3)}]
+                    </p>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="flex flex-wrap items-start gap-6">
+            {brfss.held_out_test.roc_curve && (
+              <RocCurve
+                fpr={brfss.held_out_test.roc_curve.fpr}
+                tpr={brfss.held_out_test.roc_curve.tpr}
+                auc={brfss.held_out_test.roc_auc}
+              />
+            )}
+            <CalibrationChart
+              meanPredicted={brfss.held_out_test.calibration_curve.mean_predicted_probability}
+              observedFraction={brfss.held_out_test.calibration_curve.fraction_of_positives}
+              brierScore={brfss.held_out_test.brier_score}
+            />
+          </div>
+
+          {brfss.held_out_test.per_cohort && (
+            <div className="grid gap-3 sm:grid-cols-3">
+              {Object.entries(brfss.held_out_test.per_cohort).map(([cohort, cm]) => (
+                <div key={cohort} className="rounded-xl border border-[#08482D]/12 bg-[#F5F8EF] p-3.5">
+                  <p className="text-xs font-semibold text-[#101410]">{cohort}</p>
+                  <p className="font-display mt-1 text-lg font-bold text-[#08482D]">
+                    AUC {cm.roc_auc?.toFixed(4) ?? "—"}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-[#5E5E61]">
+                    n={(cm.n ?? cm.test_rows ?? 0).toLocaleString()} · Rec {cm.recall.toFixed(4)} · Brier {cm.brier_score?.toFixed(4) ?? "—"}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <div className="grid gap-2.5 md:grid-cols-2">
+            {Object.entries(brfss.cv_comparison)
+              .sort((a, b) => b[1].oof_metrics.roc_auc - a[1].oof_metrics.roc_auc)
+              .map(([name, m], rank) => (
+                <div
+                  key={name}
+                  className={`rounded-xl border p-3.5 ${
+                    name === brfss.selected_model
+                      ? "border-[#08482D]/45 bg-[#DAE7C7]/50"
+                      : "border-[#08482D]/10 bg-[#F5F8EF]/55"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="font-semibold text-[#101410]">
+                      #{rank + 1} {name} {name === brfss.selected_model ? "★ Selected" : ""}
                     </span>
                     <span className="font-mono font-semibold text-[#08482D]">
                       AUC {m.oof_metrics.roc_auc.toFixed(4)}

@@ -242,18 +242,21 @@ def download_history_excel(
 
 @router.get("/metrics", dependencies=[Depends(verify_internal_secret)])
 def get_model_metrics(settings: Settings = Depends(get_settings)):
-    """Return real saved evaluation metrics for tabular (UCI), 70K lifestyle, and ECG models."""
+    """Return real saved evaluation metrics for tabular (UCI), 70K lifestyle, 881K BRFSS, and ECG models."""
     tabular_path = settings.model_dir / "tabular_metrics.json"
     cardio70k_path = settings.model_dir / "cardio70k_metrics.json"
+    brfss_path = settings.model_dir / "brfss_metrics.json"
     ecg_path = settings.model_dir / "ecg_metrics.json"
 
     tabular = json.loads(tabular_path.read_text(encoding="utf-8")) if tabular_path.is_file() else None
     cardio70k = json.loads(cardio70k_path.read_text(encoding="utf-8")) if cardio70k_path.is_file() else None
+    brfss = json.loads(brfss_path.read_text(encoding="utf-8")) if brfss_path.is_file() else None
     ecg = json.loads(ecg_path.read_text(encoding="utf-8")) if ecg_path.is_file() else None
 
     return {
         "tabular": tabular,
         "cardio70k": cardio70k,
+        "brfss": brfss,
         "ecg": ecg,
         "notice": MEDICAL_NOTICE,
     }
