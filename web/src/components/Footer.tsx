@@ -30,6 +30,9 @@ export function Footer() {
           <Link href="/terms" className="hover:text-[#08482D]">Terms</Link>
         </nav>
       </div>
+      <div className="border-t border-[#08482D]/10 px-4 py-3 text-center text-[11px] text-[#5E5E61] sm:px-6">
+        © {new Date().getFullYear()} Aryan Raj · CardioAssist. All rights reserved.
+      </div>
     </footer>
   );
 }

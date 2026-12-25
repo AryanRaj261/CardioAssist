@@ -1407,7 +1407,7 @@ export function HeroCarousel({
           href="/metrics"
           className={
             isMobile
-              ? "mx-auto mb-20 flex w-fit items-center gap-2 rounded-full border border-[#08482D]/15 bg-white/80 px-3 py-1 text-[11px] text-[#5E5E61]"
+              ? "mx-auto mb-2 flex w-fit items-center gap-2 rounded-full border border-[#08482D]/15 bg-white/80 px-3 py-1 text-[11px] text-[#5E5E61]"
               : "absolute flex items-center gap-2 rounded-full border border-[#08482D]/12 bg-white/85 px-3 py-1 text-[#5E5E61] backdrop-blur-sm transition hover:bg-white"
           }
           style={
@@ -1430,6 +1430,25 @@ export function HeroCarousel({
             {stats.apiOk && !stats.pgvectorOk ? " · pgvector off" : ""}
           </span>
         </Link>
+
+        {/* Copyright notice (centered on desktop so it clears bottom-left AI widget and bottom-right status chip) */}
+        <p
+          className={
+            isMobile
+              ? "mx-auto mb-20 px-4 text-center text-[10.5px] text-[#5E5E61]"
+              : "pointer-events-none absolute inset-x-0 text-center text-[#5E5E61]/85"
+          }
+          style={
+            isMobile
+              ? undefined
+              : {
+                  bottom: "calc(24 * var(--u))",
+                  fontSize: "calc(11 * var(--u))",
+                }
+          }
+        >
+          © {new Date().getFullYear()} Aryan Raj · CardioAssist. All rights reserved.
+        </p>
       </div>
 
       {/* Tile properties pop-up modal (bottom sheet on mobile, centered dialog on desktop) */}

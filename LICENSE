@@ -1,0 +1,18 @@
+Copyright (c) 2026 Aryan Raj — CardioAssist. All rights reserved.
+
+This repository, including its source code, UI design, branding, trained model
+artifacts, scripts, and documentation, is the intellectual property of Aryan Raj
+and is published for educational review and portfolio demonstration only.
+
+No part of this software may be copied, redistributed, sublicensed, modified,
+or used for commercial purposes without prior written permission from the
+copyright holder.
+
+Third-Party Datasets & Dependencies:
+- Public datasets (UCI Heart Disease, Cardio 70K, PTB-XL) and open-source
+  libraries remain subject to their respective original licenses and terms.
+
+Medical Disclaimer:
+CardioAssist is an educational screening aid only — not a medical diagnosis
+tool. For chest pain or trouble breathing, seek emergency medical care
+immediately (112 in India).

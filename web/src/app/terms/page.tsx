@@ -10,7 +10,10 @@ export default function TermsPage() {
           <strong className="text-[#101410]">Medical Emergencies:</strong> If you experience chest pain, pressure, shortness of breath, fainting, or severe symptoms, call <strong>112</strong> (India) or your local emergency number immediately.
         </p>
         <p>
-          <strong className="text-[#101410]">Model Limitations:</strong> Tabular probabilities come from the small historical UCI Cleveland cohort (`n=303`). What-If Simulator changes reflect statistical correlations in that dataset, not guaranteed causal treatment outcomes.
+          <strong className="text-[#101410]">Model Limitations:</strong> Tabular probabilities come from the historical UCI 4-Cohort dataset (n=918 deduplicated rows) and Cardio 70K dataset (n=68,597 cleaned rows). What-If Simulator changes reflect statistical correlations learned by the models, not guaranteed causal treatment outcomes.
+        </p>
+        <p>
+          <strong className="text-[#101410]">Copyright &amp; Ownership:</strong> © {new Date().getFullYear()} Aryan Raj · CardioAssist. All rights reserved. Source code, UI design, branding, and documentation are provided for educational review and portfolio demonstration only; third-party datasets and open-source packages remain under their respective licenses.
         </p>
       </div>
     </main>

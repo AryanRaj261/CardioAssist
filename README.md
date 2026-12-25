@@ -136,3 +136,7 @@ curl -s http://localhost:3000/api/health | python3 -m json.tool
 - Every screening result displays a "not a diagnosis" notice.
 - Symptoms such as chest pain or breathing trouble trigger an immediate emergency-care warning.
 - Passwords are hashed (Phase 4), uploads are size- and type-limited, API endpoints are rate-limited, records are scoped per user, and request logs redact medical data fields.
+
+## License & Copyright
+
+© 2026 Aryan Raj · CardioAssist. All rights reserved. See [LICENSE](LICENSE) for details. Third-party datasets (UCI Heart Disease, Cardio 70K, PTB-XL) and open-source packages remain under their respective licenses.
