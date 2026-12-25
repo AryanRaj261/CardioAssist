@@ -1,0 +1,44 @@
+# Core API & validation
+fastapi==0.115.11
+uvicorn[standard]==0.34.0
+pydantic[email]==2.10.6
+pydantic-settings==2.8.1
+python-multipart==0.0.20
+
+# Database & pgvector
+SQLAlchemy==2.0.38
+psycopg[binary]==3.2.6
+pgvector==0.3.6
+
+# Security, JWT (Keycloak JWKS) & rate limiting
+argon2-cffi==23.1.0
+PyJWT[crypto]>=2.9.0
+slowapi==0.1.9
+
+# HTTP client
+httpx==0.28.1
+
+# Tabular ML & SHAP explainability
+# Pinned to the exact scikit-learn version used to train ml/models/tabular.joblib.
+scikit-learn==1.7.2
+joblib==1.5.2
+numpy==2.3.5
+pandas==2.3.3
+scipy==1.16.3
+xgboost>=2.1.4,<4.0
+shap>=0.47.0,<0.50
+
+# Report reading (PDF + optional image OCR) & PDF/Excel export
+pymupdf>=1.25.0
+pillow>=11.0.0
+pytesseract>=0.3.13
+reportlab>=4.2.5
+openpyxl>=3.1.5
+
+# ECG inference & RAG (optional heavy ML extras for full Docker image)
+wfdb>=4.2.0
+torch>=2.5.0
+sentence-transformers>=3.3.0
+
+# Testing
+pytest==8.3.4

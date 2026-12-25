@@ -1,0 +1,248 @@
+{
+  "model_version": "cardio70k-xgboost-20261225",
+  "selected_model": "xgboost",
+  "selected_model_class": "XGBClassifier",
+  "trained_at": "2026-12-25T08:07:09.244265+00:00",
+  "sklearn_version": "1.7.2",
+  "random_seed": 42,
+  "dataset": {
+    "source": "Cardiovascular Disease Dataset (cardio_train.csv)",
+    "raw_rows": 70000,
+    "duplicates_removed": 24,
+    "outliers_removed": 1379,
+    "rows_after_cleaning": 68597,
+    "positive_rate": 0.4948
+  },
+  "split": {
+    "train_rows": 54877,
+    "test_rows": 13720,
+    "cv_folds": 5,
+    "selection_criterion": "Out-of-fold ROC-AUC on training split; threshold maximizes out-of-fold F1."
+  },
+  "features": [
+    "age_years",
+    "height",
+    "weight",
+    "ap_hi",
+    "ap_lo",
+    "bmi",
+    "pulse_pressure",
+    "gender",
+    "cholesterol",
+    "gluc",
+    "smoke",
+    "alco",
+    "active"
+  ],
+  "cv_comparison": {
+    "logistic_regression": {
+      "threshold": 0.385,
+      "oof_metrics": {
+        "recall": 0.818,
+        "precision": 0.6644,
+        "f1": 0.7332,
+        "roc_auc": 0.7916,
+        "brier": 0.1868
+      }
+    },
+    "hist_gradient_boosting": {
+      "threshold": 0.365,
+      "oof_metrics": {
+        "recall": 0.8139,
+        "precision": 0.6748,
+        "f1": 0.7378,
+        "roc_auc": 0.8,
+        "brier": 0.1809
+      }
+    },
+    "random_forest": {
+      "threshold": 0.365,
+      "oof_metrics": {
+        "recall": 0.8186,
+        "precision": 0.6705,
+        "f1": 0.7372,
+        "roc_auc": 0.7997,
+        "brier": 0.1812
+      }
+    },
+    "mlp_neural_net": {
+      "threshold": 0.365,
+      "oof_metrics": {
+        "recall": 0.8186,
+        "precision": 0.67,
+        "f1": 0.7369,
+        "roc_auc": 0.7986,
+        "brier": 0.1817
+      }
+    },
+    "xgboost": {
+      "threshold": 0.38,
+      "oof_metrics": {
+        "recall": 0.7954,
+        "precision": 0.6897,
+        "f1": 0.7388,
+        "roc_auc": 0.8003,
+        "brier": 0.1808
+      }
+    }
+  },
+  "held_out_test": {
+    "threshold": 0.38,
+    "recall": 0.8004,
+    "precision": 0.6902,
+    "f1": 0.7412,
+    "roc_auc": 0.8053,
+    "brier_score": 0.1791,
+    "bootstrap_95_ci": {
+      "roc_auc": [
+        0.7977,
+        0.8135
+      ],
+      "f1": [
+        0.7334,
+        0.7498
+      ],
+      "recall": [
+        0.7911,
+        0.8099
+      ],
+      "precision": [
+        0.6805,
+        0.7019
+      ]
+    },
+    "confusion_matrix": {
+      "labels": [
+        "no_disease (0)",
+        "disease (1)"
+      ],
+      "matrix": [
+        [
+          4493,
+          2439
+        ],
+        [
+          1355,
+          5433
+        ]
+      ]
+    },
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.0104,
+        0.0201,
+        0.0304,
+        0.0405,
+        0.0515,
+        0.0633,
+        0.0753,
+        0.0867,
+        0.0984,
+        0.1114,
+        0.1255,
+        0.1389,
+        0.1516,
+        0.165,
+        0.1818,
+        0.1985,
+        0.2149,
+        0.2323,
+        0.2509,
+        0.2703,
+        0.292,
+        0.3096,
+        0.3312,
+        0.3513,
+        0.3762,
+        0.396,
+        0.4201,
+        0.4512,
+        0.4841,
+        0.5089,
+        0.5336,
+        0.5665,
+        0.6089,
+        0.6503,
+        0.6845,
+        0.7186,
+        0.7608,
+        0.8065,
+        0.8611,
+        0.9683,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.09,
+        0.1593,
+        0.2093,
+        0.2612,
+        0.3222,
+        0.3727,
+        0.4312,
+        0.4704,
+        0.5063,
+        0.5326,
+        0.5569,
+        0.5862,
+        0.6103,
+        0.6321,
+        0.6501,
+        0.6712,
+        0.6893,
+        0.7057,
+        0.7236,
+        0.7404,
+        0.7537,
+        0.7686,
+        0.7862,
+        0.8001,
+        0.8144,
+        0.829,
+        0.8433,
+        0.86,
+        0.8724,
+        0.8844,
+        0.8964,
+        0.9088,
+        0.9197,
+        0.9327,
+        0.944,
+        0.9548,
+        0.9655,
+        0.9769,
+        0.9884,
+        0.9981,
+        1.0
+      ]
+    },
+    "calibration_curve": {
+      "mean_predicted_probability": [
+        0.1121,
+        0.2055,
+        0.2677,
+        0.3308,
+        0.4022,
+        0.5027,
+        0.6293,
+        0.7881,
+        0.8372,
+        0.8773
+      ],
+      "fraction_of_positives": [
+        0.0976,
+        0.2159,
+        0.2456,
+        0.3309,
+        0.4045,
+        0.5058,
+        0.6421,
+        0.7879,
+        0.8375,
+        0.8797
+      ]
+    }
+  },
+  "disclaimer": "Educational screening aid trained on the public 70,000-row Cardiovascular Disease dataset \u2014 not a medical diagnosis tool."
+}

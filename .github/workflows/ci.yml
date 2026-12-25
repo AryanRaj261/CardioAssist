@@ -1,0 +1,68 @@
+name: CardioAssist CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  api-and-ml:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install OpenMP and Tesseract
+        run: sudo apt-get update && sudo apt-get install -y libgomp1 tesseract-ocr
+
+      - name: Install API dependencies
+        run: pip install -r api/requirements.txt
+
+      - name: Compile-check Python sources
+        run: python -m py_compile api/app/main.py api/app/core/*.py api/app/database/*.py api/app/schemas/*.py api/app/services/*.py api/app/routers/*.py ml/train.py ml/training/train_cardio70k.py ml/training/train_ecg.py ml/evaluation/eval_rag.py
+
+      - name: Run unit tests
+        run: pytest -v tests/unit
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install web dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Production build
+        env:
+          API_INTERNAL_URL: http://127.0.0.1:8000
+          INTERNAL_API_SECRET: ci_dummy_internal_secret_min_16_chars
+          SESSION_SECRET: ci_dummy_session_secret_min_16_chars
+        run: npm run build
+
+  compose-config:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Docker Compose config
+        env:
+          POSTGRES_PASSWORD: ci_password
+          INTERNAL_API_SECRET: ci_dummy_internal_secret_min_16_chars
+          SESSION_SECRET: ci_dummy_session_secret_min_16_chars
+        run: docker compose config --quiet

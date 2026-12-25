@@ -1,0 +1,347 @@
+{
+  "model_version": "tabular-uci4-soft_voting_ensemble-20261225",
+  "selected_model": "soft_voting_ensemble",
+  "selected_model_class": "VotingClassifier",
+  "trained_at": "2026-12-25T07:40:42.099644+00:00",
+  "sklearn_version": "1.7.2",
+  "random_seed": 42,
+  "dataset": {
+    "source": "UCI Heart Disease Multi-Center (Cleveland, Hungarian, Switzerland, Va)",
+    "cohorts_raw_rows": {
+      "cleveland": 303,
+      "hungarian": 294,
+      "switzerland": 123,
+      "va": 200
+    },
+    "raw_rows": 920,
+    "duplicates_removed": 2,
+    "rows_after_dedup": 918,
+    "zero_sentinels_cleaned": {
+      "chol_le_0": 172,
+      "trestbps_le_0": 1
+    },
+    "positive_rate": 0.5534,
+    "missing_values_by_feature": {
+      "trestbps": 60,
+      "chol": 201,
+      "thalach": 55,
+      "oldpeak": 62,
+      "ca": 609,
+      "fbs": 90,
+      "restecg": 2,
+      "exang": 55,
+      "slope": 307,
+      "thal": 484
+    }
+  },
+  "split": {
+    "train_rows": 734,
+    "test_rows": 184,
+    "cv_folds": 5,
+    "stratification": "Stratified by (cohort, target) for balanced hospital evaluation.",
+    "selection_criterion": "Out-of-fold ROC-AUC on training split; threshold maximizes out-of-fold F1."
+  },
+  "features": [
+    "age",
+    "trestbps",
+    "chol",
+    "thalach",
+    "oldpeak",
+    "ca",
+    "sex",
+    "cp",
+    "fbs",
+    "restecg",
+    "exang",
+    "slope",
+    "thal"
+  ],
+  "skipped_models": [],
+  "cv_comparison": {
+    "logistic_regression": {
+      "threshold": 0.3,
+      "oof_metrics": {
+        "recall": 0.9335,
+        "precision": 0.7505,
+        "f1": 0.8321,
+        "roc_auc": 0.8838,
+        "brier": 0.1383
+      }
+    },
+    "svm_rbf": {
+      "threshold": 0.325,
+      "oof_metrics": {
+        "recall": 0.9236,
+        "precision": 0.756,
+        "f1": 0.8315,
+        "roc_auc": 0.8854,
+        "brier": 0.1352
+      }
+    },
+    "random_forest": {
+      "threshold": 0.395,
+      "oof_metrics": {
+        "recall": 0.9113,
+        "precision": 0.7856,
+        "f1": 0.8438,
+        "roc_auc": 0.8862,
+        "brier": 0.1364
+      }
+    },
+    "extra_trees": {
+      "threshold": 0.32,
+      "oof_metrics": {
+        "recall": 0.9335,
+        "precision": 0.7626,
+        "f1": 0.8394,
+        "roc_auc": 0.8754,
+        "brier": 0.1408
+      }
+    },
+    "gradient_boosting": {
+      "threshold": 0.3,
+      "oof_metrics": {
+        "recall": 0.9557,
+        "precision": 0.7348,
+        "f1": 0.8308,
+        "roc_auc": 0.8828,
+        "brier": 0.1371
+      }
+    },
+    "mlp_neural_net": {
+      "threshold": 0.365,
+      "oof_metrics": {
+        "recall": 0.8892,
+        "precision": 0.7882,
+        "f1": 0.8356,
+        "roc_auc": 0.8641,
+        "brier": 0.1493
+      }
+    },
+    "xgboost": {
+      "threshold": 0.4,
+      "oof_metrics": {
+        "recall": 0.8966,
+        "precision": 0.7862,
+        "f1": 0.8377,
+        "roc_auc": 0.8849,
+        "brier": 0.1356
+      }
+    },
+    "soft_voting_ensemble": {
+      "threshold": 0.38,
+      "oof_metrics": {
+        "recall": 0.9113,
+        "precision": 0.7741,
+        "f1": 0.8371,
+        "roc_auc": 0.89,
+        "brier": 0.1321
+      }
+    }
+  },
+  "held_out_test": {
+    "threshold": 0.38,
+    "recall": 0.9314,
+    "precision": 0.7917,
+    "f1": 0.8559,
+    "roc_auc": 0.8924,
+    "brier_score": 0.1283,
+    "bootstrap_95_ci": {
+      "roc_auc": [
+        0.8422,
+        0.9348
+      ],
+      "recall": [
+        0.8835,
+        0.9792
+      ],
+      "precision": [
+        0.719,
+        0.8605
+      ],
+      "f1": [
+        0.8068,
+        0.9017
+      ]
+    },
+    "per_cohort": {
+      "cleveland": {
+        "test_rows": 61,
+        "positive_rate": 0.459,
+        "roc_auc": 0.9686,
+        "recall": 1.0,
+        "precision": 0.7568,
+        "f1": 0.8615
+      },
+      "hungarian": {
+        "test_rows": 58,
+        "positive_rate": 0.3621,
+        "roc_auc": 0.8456,
+        "recall": 0.8095,
+        "precision": 0.68,
+        "f1": 0.7391
+      },
+      "switzerland": {
+        "test_rows": 25,
+        "positive_rate": 0.92,
+        "roc_auc": 0.7174,
+        "recall": 0.913,
+        "precision": 0.9545,
+        "f1": 0.9333
+      },
+      "va": {
+        "test_rows": 40,
+        "positive_rate": 0.75,
+        "roc_auc": 0.75,
+        "recall": 0.9667,
+        "precision": 0.8056,
+        "f1": 0.8788
+      }
+    },
+    "roc_curve": {
+      "fpr": [
+        0.0,
+        0.0,
+        0.0,
+        0.0122,
+        0.0122,
+        0.0244,
+        0.0244,
+        0.0366,
+        0.0366,
+        0.0488,
+        0.0488,
+        0.0732,
+        0.0732,
+        0.0854,
+        0.0854,
+        0.0976,
+        0.0976,
+        0.122,
+        0.122,
+        0.1341,
+        0.1341,
+        0.1463,
+        0.1463,
+        0.1707,
+        0.1707,
+        0.1829,
+        0.1829,
+        0.2073,
+        0.2073,
+        0.2195,
+        0.2195,
+        0.2439,
+        0.2439,
+        0.2683,
+        0.2683,
+        0.3049,
+        0.3049,
+        0.3537,
+        0.3537,
+        0.3659,
+        0.3659,
+        0.5854,
+        0.5854,
+        0.7317,
+        0.7317,
+        0.7683,
+        0.7683,
+        0.8293,
+        0.8293,
+        1.0
+      ],
+      "tpr": [
+        0.0,
+        0.0098,
+        0.1275,
+        0.1275,
+        0.2843,
+        0.2843,
+        0.3333,
+        0.3333,
+        0.5,
+        0.5,
+        0.5392,
+        0.5392,
+        0.6176,
+        0.6176,
+        0.6569,
+        0.6569,
+        0.7157,
+        0.7157,
+        0.7451,
+        0.7451,
+        0.7647,
+        0.7647,
+        0.7941,
+        0.7941,
+        0.8039,
+        0.8039,
+        0.8235,
+        0.8235,
+        0.8431,
+        0.8431,
+        0.8725,
+        0.8725,
+        0.8824,
+        0.8824,
+        0.9118,
+        0.9118,
+        0.9314,
+        0.9314,
+        0.951,
+        0.951,
+        0.9608,
+        0.9608,
+        0.9706,
+        0.9706,
+        0.9804,
+        0.9804,
+        0.9902,
+        0.9902,
+        1.0,
+        1.0
+      ]
+    },
+    "confusion_matrix": {
+      "labels": [
+        "no_disease (0)",
+        "disease (1)"
+      ],
+      "matrix": [
+        [
+          57,
+          25
+        ],
+        [
+          7,
+          95
+        ]
+      ]
+    },
+    "calibration_curve": {
+      "mean_predicted_probability": [
+        0.0609,
+        0.1308,
+        0.3101,
+        0.5334,
+        0.7137,
+        0.811,
+        0.8952,
+        0.9457
+      ],
+      "fraction_of_positives": [
+        0.087,
+        0.087,
+        0.2174,
+        0.5652,
+        0.7391,
+        0.8696,
+        0.913,
+        0.9565
+      ]
+    }
+  },
+  "disclaimer": "Metrics come from the combined 4-cohort public UCI Heart Disease benchmark (Cleveland, Hungarian, Switzerland, VA) and are for educational screening research only \u2014 not clinical validation."
+}
