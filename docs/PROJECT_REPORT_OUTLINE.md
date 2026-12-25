@@ -27,14 +27,14 @@
 4.2 ECG 1D CNN (`ml/training/train_ecg.py`): PTB-XL 100 Hz 12-lead signals, folds 1–8 train / 9 val / 10 test, multi-label BCE loss, Grad-CAM
 4.3 Lab report reader (`report_extractor.py`): PyMuPDF PDF extraction + optional Tesseract OCR + mandatory human confirmation table
 4.4 Guideline RAG (`rag_service.py`): overlap chunking, `all-MiniLM-L6-v2` (384-d), `pgvector` HNSW cosine index, `ms-marco-MiniLM-L-6-v2` cross-encoder reranking, refusal on low support
-4.5 Web frontend (Next.js App Router, Tailwind CSS) & PDF export (ReportLab)
+4.5 Web frontend (Next.js App Router, Tailwind CSS): desktop pill navigation, mobile frosted bottom dock with slide-up **More** sheet, right slide-over drawer, responsive curved hero carousel with tap-to-open tile properties pop-up/sheet, light/dark themes, safe-area inset support, and PDF/Excel exports (ReportLab & OpenPyXL)
 
 ## Chapter 5: Experimental Results
 5.1 Dataset-scale progression across three real tabular benchmarks:
    - **Stage 1 — UCI Cleveland (`n=303`):** Single-hospital baseline where regularized Logistic Regression outperformed deeper models (wide test CI due to `n=61` test split).
    - **Stage 2 — UCI 4-Cohort Multi-Center (`ml/models/tabular_metrics.json`, `n=918` after deduplication):**
      - Combined Cleveland (303), Hungarian (294), Switzerland (123), and VA (200); cleaned 172 `chol<=0` and 1 `trestbps<=0` sentinels; stratified by `(cohort, target)` into 734 train / 184 held-out test.
-     - Selected model: `tabular-uci4-soft_voting_ensemble-20261225` (`VotingClassifier` of LR+SVM+RF+MLP+XGB, threshold `0.38`)
+     - Selected model: `tabular-uci4-soft_voting_ensemble-20261225` (`VotingClassifier` of LR+SVM+RF+MLP+XGB, threshold `0.38`) with KernelSHAP explanations in `probability` units (`0.0–1.0`)
      - 5-fold CV OOF (8 models, train split only): `soft_voting_ensemble` ROC-AUC `0.8900` / Brier `0.1321` *(selected)*; `random_forest` `0.8862`; `svm_rbf` `0.8854`; `xgboost` `0.8849`; `logistic_regression` `0.8838`; `gradient_boosting` `0.8828`; `extra_trees` `0.8754`; `mlp_neural_net` `0.8641`.
      - Held-out test (`n=184`): ROC-AUC **`0.8924`** (95% bootstrap CI `[0.8422, 0.9348]`), F1 **`0.8559`**, Recall **`0.9314`**, Precision **`0.7917`**, Brier **`0.1283`**.
      - Per-cohort test breakdown: Cleveland `n=61` AUC `0.9686` (Recall `1.000`) · Hungarian `n=58` AUC `0.8456` · VA `n=40` AUC `0.7500` · Switzerland `n=25` AUC `0.7174`.
@@ -51,7 +51,7 @@
 5.4 Security, real-time features & automated testing:
    - **Authentication & RBAC:** Argon2id password hashing, HMAC-signed `HttpOnly` cookies, 6-digit Email OTP (5-attempt lockout), Magic Links, Google/GitHub OAuth 2.0 (CSRF `state`), optional 6-digit Verification PIN (5-attempt lockout, 15-min cooldown), and Keycloak 26 OIDC PKCE (`S256`) + RS256 JWKS (`USER` / `MANAGER` / `ADMIN` with strict ownership checks).
    - **Real-Time & Sharing:** Server-Sent Events (`/realtime/activity-stream`, `2s` snapshot cache, `300s` recycle cap, `MANAGER`/`ADMIN` only) and expiring SHA-256-hashed single-PDF Doctor Share Links (`15m`/`60m`/`24h`, instant revocation, `X-Robots-Tag: noindex`).
-   - **CI/CD & Testing:** `82+` pytest unit tests (passing cleanly on fresh clones without `.env`), 6-stage live E2E smoke suite (`tests/e2e/test_e2e_smoke.py`), `47` Next.js API proxy routes with `0` CSRF or IP-forwarding gaps, GitHub Actions (`3/3` green, Node 24 native v7, `0` warnings), and live Vercel frontend deployment.
+   - **CI/CD & Testing:** `84` pytest unit tests (passing cleanly on fresh clones without `.env`), 6-stage live E2E smoke suite (`tests/e2e/test_e2e_smoke.py`), `47` Next.js API proxy routes with `0` CSRF or IP-forwarding gaps, 7 SQL migrations (`001`–`007`), GitHub Actions (`3/3` green, Node 24 native v7, `0` warnings), and live Vercel frontend deployment (`https://cardioassist-mu.vercel.app`) with mobile dock and interactive tile properties pop-up.
 
 ## Chapter 6: Limitations & Future Work
 ### Limitations

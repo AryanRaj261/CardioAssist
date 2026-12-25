@@ -49,16 +49,23 @@ README.md
 
 ## Build Phases
 
-1. **Folders, Docker and database** *(done — 6 SQL migrations)*
-2. **Tabular training (UCI 4-Cohort `918` rows + Cardio 70K `68,597` rows)** *(done — both live with SHAP/TreeSHAP & What-If Simulators)*
+1. **Folders, Docker and database** *(done — 7 SQL migrations + `ml/training/seed_database.py`)*
+2. **Tabular training (UCI 4-Cohort `918` rows + Cardio 70K `68,597` rows)** *(done — both live with KernelSHAP probability / TreeSHAP log-odds & What-If Simulators)*
 3. **Prediction & simulation APIs** *(done — `/predict`, `/predict/simulate`, `/predict/lifestyle`, `/predict/lifestyle/simulate`)*
 4. **Auth, SSO, 2-Step PIN & RBAC** *(done — Password, 6-digit OTP, Magic Link, Google/GitHub OAuth 2.0, Keycloak 26 OIDC PKCE + RS256 JWKS, 6-digit Argon2id Verification PIN, `USER` / `MANAGER` / `ADMIN`)*
 5. **ECG model and page (PTB-XL 1D CNN + Grad-CAM)** *(code ready with batched DataLoader & `weights_only=True` — train with PhysioNet PTB-XL)*
 6. **Lab report reader (PDF/image OCR + confirmation)** *(done — extracts systolic/diastolic BP, height, weight, cholesterol, glucose, max HR, oldpeak, ca)*
 7. **RAG chat (pgvector + cross-encoder reranking + citations)** *(code ready — requires `pgvector`, guideline PDFs & `LLM_API_KEY`)*
 8. **Exports, Real-Time Feed & Doctor Share Links** *(done — ReportLab PDF, OpenPyXL `.xlsx` with charts, SSE live Admin/Manager feed, expiring single-PDF share links)*
-9. **Unit & E2E tests** *(done — `82+` pytest unit tests passing even without `.env`, `6/6` live E2E smoke suite)*
-10. **CI/CD, Deployment & Documentation** *(done — GitHub Actions Node 24 native v7, Vercel auto-deploy, `docs/KEYCLOAK_SETUP.md`, `docs/PROJECT_REPORT_OUTLINE.md`)*
+9. **Unit & E2E tests** *(done — `84` pytest unit tests passing even without `.env`, `6/6` live E2E smoke suite)*
+10. **Mobile UX, CI/CD & Documentation** *(done — mobile bottom dock & slide-over drawer, interactive hero tile properties pop-up/sheet, light/dark themes, GitHub Actions Node 24 native v7, Vercel auto-deploy, `docs/KEYCLOAK_SETUP.md`, `docs/PROJECT_REPORT_OUTLINE.md`)*
+
+## Mobile & Interactive UI
+
+- **Bottom navigation dock (`MobileBottomNav.tsx`):** Fixed frosted-glass 5-tab bar on `< lg` screens (`Home`, `History`, center `Check` CTA, `Models`, `More`) with a slide-up **More** sheet for Lab Reader, ECG, Chat, About, Profile/PIN, role-gated Manager/Admin links, theme toggle, and session controls.
+- **Sticky top bar & slide-over drawer (`Navbar.tsx`):** Centered pill navigation on desktop and a smooth right slide-over drawer on mobile with grouped sections, scroll lock, and `Escape` close.
+- **Curved hero carousel & tile pop-up (`HeroCarousel.tsx`):** Responsive mobile tile sizing with a translucent graphic well, swipe/drag/arrow controls, and a tap-to-open **properties modal/sheet** displaying real model specs, live `stats` metrics, key highlights, prev/next stepper (`1 / 10`), and educational disclaimer.
+- **Viewport clearance:** Safe-area inset support, light/dark themes, floating AI assistant widget lifted above the mobile dock on inner pages, and mobile-safe fixed bottom share popover (`ShareReportButton.tsx`).
 
 ## Real Trained Tabular Models
 
@@ -102,12 +109,13 @@ python ml/training/train_cardio70k.py  # Cardio 70K   -> ml/models/cardio70k.job
 
 ## Database Tables
 
-- `users(id, email, password_hash, role, created_at)` — `role` is `'user'` or `'admin'`
+- `users(id, email, password_hash, role, pin_hash, pin_enabled, ...)` — `role` is `'user'`, `'manager'`, or `'admin'`
 - `assessments(id, user_id, inputs, probability, explanation, model_version, created_at)`
 - `ecg_results(id, user_id, file_path, labels, probabilities, created_at)`
-- `documents(id, title, source_url)`
-- `chunks(id, document_id, page, text, embedding vector(384))`
+- `documents(id, title, source_url)` & `chunks(id, document_id, page, text, embedding vector(384))` *(requires `pgvector`)*
 - `chats(id, user_id, question, answer, citations, created_at)`
+- `auth_challenges`, `password_reset_tokens`, `report_share_links`, `audit_logs`
+- `uci_heart_records` & `cardio70k_records` *(optional reference benchmark tables seeded via `python ml/training/seed_database.py`)*
 
 ## Phase 1: Quick Start
 
