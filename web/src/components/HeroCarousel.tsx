@@ -450,24 +450,29 @@ export function HeroCarousel({
     let lastPointerTime = 0;
     let rafId = 0;
 
-    const getUnitPx = () => {
+    const getMetrics = () => {
       const rect = container.getBoundingClientRect();
-      return window.innerWidth <= 820 ? rect.width / 640 : rect.width / 1440;
+      const mobile = window.innerWidth <= 820;
+      const unitPx = mobile
+        ? Math.min(rect.width / 640, rect.height / 450)
+        : rect.width / 1440;
+      return { rect, mobile, unitPx };
     };
 
+    const MOBILE_PITCH = 296;
+
     const render = () => {
-      const unitPx = getUnitPx();
-      const mobile = window.innerWidth <= 820;
+      const { rect, mobile, unitPx } = getMetrics();
       const centerX = mobile ? 320 : 720;
       const normDiv = mobile ? 340 : 706;
-      const centerY = mobile ? 128 : 687;
-      const baseH = mobile ? 168 : 280;
-      const growthH = mobile ? 50 : 92;
-      const baseW = mobile ? 114 : 170;
-      const growthW = mobile ? 26 : 48;
-      const pitch = mobile ? 132 : PITCH;
+      const centerY = mobile ? 225 : 687;
+      const baseH = mobile ? 330 : 280;
+      const growthH = mobile ? 44 : 92;
+      const baseW = mobile ? 272 : 170;
+      const growthW = mobile ? 22 : 48;
+      const pitch = mobile ? MOBILE_PITCH : PITCH;
       const total = N * pitch;
-      const radius = (mobile ? 11 : 15) * unitPx;
+      const radius = (mobile ? 22 : 15) * unitPx;
 
       for (let i = 0; i < N; i++) {
         const el = cardRefs.current[i];
@@ -488,12 +493,18 @@ export function HeroCarousel({
 
         const hL = baseH + growthH * Math.pow(qL, 2.6);
         const hR = baseH + growthH * Math.pow(qR, 2.6);
-        const cyU = centerY - (mobile ? 6 : 12) * d * d;
+        const cyU = centerY - (mobile ? 8 : 12) * d * d;
 
-        const leftPx = leftU * unitPx;
-        const rightPx = rightU * unitPx;
+        const leftPx = mobile
+          ? rect.width / 2 + (leftU - centerX) * unitPx
+          : leftU * unitPx;
+        const rightPx = mobile
+          ? rect.width / 2 + (rightU - centerX) * unitPx
+          : rightU * unitPx;
         const topOffsetPx = mobile ? 0 : (centerY - 260) * unitPx;
-        const cyPx = cyU * unitPx - topOffsetPx;
+        const cyPx = mobile
+          ? rect.height / 2 + (cyU - centerY) * unitPx
+          : cyU * unitPx - topOffsetPx;
         const hLPx = hL * unitPx;
         const hRPx = hR * unitPx;
         const maxH = Math.max(hLPx, hRPx);
@@ -511,7 +522,7 @@ export function HeroCarousel({
           hRPx,
           radius
         )}')`;
-        el.style.opacity = Math.abs(x - centerX) > normDiv * 1.18 ? "0" : "1";
+        el.style.opacity = Math.abs(x - centerX) > normDiv * (mobile ? 1.5 : 1.18) ? "0" : "1";
       }
     };
 
@@ -519,6 +530,8 @@ export function HeroCarousel({
       const nowMs = Number(clock.currentTime ?? 0);
       const dt = Math.min(Math.max((nowMs - lastClockMs) / 1000, 0), 0.1);
       lastClockMs = nowMs;
+      const mobile = window.innerWidth <= 820;
+      const speed = reduced ? 0 : mobile ? 34 : AUTO_SPEED;
 
       if (nudgeRef.current !== 0) {
         const step = nudgeRef.current * Math.min(dt * 8, 1);
@@ -532,7 +545,7 @@ export function HeroCarousel({
         } else {
           velocity = 0;
           if (!pausedRef.current && !hoverPauseRef.current) {
-            offset += AUTO_SPEED * dt;
+            offset += speed * dt;
           }
         }
       }
@@ -575,8 +588,9 @@ export function HeroCarousel({
         return;
       }
       const dxPx = e.clientX - lastPointerX;
-      const unitPx = getUnitPx() || 1;
-      const dxU = dxPx / unitPx;
+      const { mobile, unitPx } = getMetrics();
+      const safeUnit = unitPx || 1;
+      const dxU = (dxPx / safeUnit) * (mobile ? PITCH / MOBILE_PITCH : 1);
       offset -= dxU;
       const dt = Math.max((now - lastPointerTime) / 1000, 0.008);
       velocity = -dxU / dt;
@@ -964,12 +978,12 @@ export function HeroCarousel({
           }}
           className={
             isMobile
-              ? "hero-carousel relative mt-6 h-[250px] w-full overflow-hidden"
+              ? "hero-carousel relative mt-6 w-full overflow-hidden"
               : "hero-carousel absolute inset-x-0 overflow-hidden"
           }
           style={
             isMobile
-              ? undefined
+              ? { height: "clamp(260px, 72vw, 390px)" }
               : {
                   top: "calc(427 * var(--u))",
                   height: "calc(490 * var(--u))",
@@ -987,42 +1001,125 @@ export function HeroCarousel({
                 cardRefs.current[i] = el;
               }}
               style={{ background: card.bg }}
-              className="group absolute left-0 top-0 flex flex-col justify-between overflow-hidden p-4 text-white transition-[filter] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white will-change-transform"
+              className={`group absolute left-0 top-0 flex flex-col justify-between overflow-hidden text-white transition-[filter] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white will-change-transform ${
+                isMobile ? "px-3.5 py-3.5" : "p-4"
+              }`}
             >
-              <div>
-                <p className="text-[10px] font-medium uppercase tracking-wider text-[#DAE7C7]/90">
+              {/* Soft studio top highlight for tactile card depth */}
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    "radial-gradient(120% 70% at 15% 0%, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 58%)",
+                }}
+              />
+
+              <div className="relative z-10 min-w-0">
+                <p
+                  className={
+                    isMobile
+                      ? "inline-flex max-w-full items-center truncate rounded-full border border-white/15 bg-white/12 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.04em] text-[#E6F1D8] backdrop-blur-sm"
+                      : "text-[10px] font-medium uppercase tracking-wider text-[#DAE7C7]/90"
+                  }
+                >
                   {card.eyebrow}
                 </p>
-                <h2 className="mt-1 whitespace-pre-line text-sm font-semibold leading-tight tracking-tight sm:text-[15px]">
+                <h2
+                  className={
+                    isMobile
+                      ? "font-display mt-2 whitespace-pre-line text-[14px] font-bold leading-[1.12] tracking-[-0.02em] text-white sm:text-[15.5px]"
+                      : "mt-1 whitespace-pre-line text-sm font-semibold leading-tight tracking-tight sm:text-[15px]"
+                  }
+                >
                   {card.title}
                 </h2>
               </div>
 
-              <div className="my-2 min-h-0 flex-1">
+              <div
+                className={`relative z-10 flex min-h-0 flex-1 items-center justify-center ${
+                  isMobile
+                    ? "my-2 rounded-xl border border-white/10 bg-black/12 p-1.5 backdrop-blur-[2px]"
+                    : "my-2"
+                }`}
+              >
                 <CardVisual visual={card.visual} />
               </div>
 
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/20 text-[#F5F8EF] backdrop-blur-sm transition duration-200 group-hover:scale-110 group-hover:bg-white/30">
+              <div className="relative z-10 flex min-w-0 items-center gap-1.5 sm:gap-2">
+                <span
+                  className={`flex shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/20 text-[#F5F8EF] backdrop-blur-sm transition duration-200 group-hover:scale-110 group-hover:bg-white/30 ${
+                    isMobile ? "h-6 w-6" : "h-7 w-7"
+                  }`}
+                >
                   <svg
                     viewBox="0 0 16 16"
-                    className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]"
+                    className={
+                      isMobile
+                        ? "h-3 w-3"
+                        : "h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-[1px] group-hover:-translate-y-[1px]"
+                    }
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="1.8"
+                    strokeWidth="1.9"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   >
                     <path d="M5 11L11 5M6 5H11V10" />
                   </svg>
                 </span>
-                <span className="truncate text-[11px] font-medium text-[#DAE7C7]">
+                <span
+                  className={
+                    isMobile
+                      ? "truncate text-[10.5px] font-semibold tracking-[-0.01em] text-[#ECF5E0]"
+                      : "truncate text-[11px] font-medium text-[#DAE7C7]"
+                  }
+                >
                   {card.metric}
                 </span>
               </div>
             </Link>
           ))}
         </div>
+
+        {/* Mobile carousel controls & swipe hint */}
+        {isMobile && (
+          <div className="mt-3 flex flex-col items-center gap-1.5 px-4">
+            <div className="flex items-center gap-2 rounded-full border border-[#08482D]/15 bg-white/85 px-2.5 py-1 text-xs text-[#08482D] shadow-sm backdrop-blur">
+              <button
+                type="button"
+                aria-label="Scroll cards left"
+                onClick={() => {
+                  nudgeRef.current -= 196;
+                }}
+                className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-[#DAE7C7]"
+              >
+                &#8592;
+              </button>
+              <button
+                type="button"
+                aria-label={paused ? "Resume carousel" : "Pause carousel"}
+                onClick={() => setPaused((p) => !p)}
+                className="rounded-full px-2.5 py-1 text-[11px] font-semibold hover:bg-[#DAE7C7]"
+              >
+                {paused ? "Play" : "Pause"}
+              </button>
+              <button
+                type="button"
+                aria-label="Scroll cards right"
+                onClick={() => {
+                  nudgeRef.current += 196;
+                }}
+                className="flex h-7 w-7 items-center justify-center rounded-full hover:bg-[#DAE7C7]"
+              >
+                &#8594;
+              </button>
+            </div>
+            <p className="text-[11px] font-medium text-[#5E5E61]">
+              Swipe or tap any tile to open
+            </p>
+          </div>
+        )}
 
         {/* Floating carousel controls + hover preview caption */}
         {!isMobile && (
@@ -1156,7 +1253,7 @@ export function HeroCarousel({
           href="/metrics"
           className={
             isMobile
-              ? "mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-[#08482D]/15 bg-white/80 px-3 py-1 text-[11px] text-[#5E5E61]"
+              ? "mx-auto mb-20 flex w-fit items-center gap-2 rounded-full border border-[#08482D]/15 bg-white/80 px-3 py-1 text-[11px] text-[#5E5E61]"
               : "absolute flex items-center gap-2 rounded-full border border-[#08482D]/12 bg-white/85 px-3 py-1 text-[#5E5E61] backdrop-blur-sm transition hover:bg-white"
           }
           style={
