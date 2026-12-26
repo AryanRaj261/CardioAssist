@@ -8,7 +8,7 @@ export async function GET() {
   try {
     const upstream = await fetch(`${apiUrl}/health`, {
       cache: "no-store",
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(12000),
     });
     const data = await upstream.json();
     return NextResponse.json(data, {
