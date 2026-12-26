@@ -236,6 +236,7 @@ export function HeroCarousel({
   const router = useRouter();
   const [user, setUser] = useState<HeroUser | null>(initialUser);
   const carouselRef = useRef<HTMLDivElement>(null);
+  const wrapRefs = useRef<(HTMLDivElement | null)[]>([]);
   const cardRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const doodleRef = useRef<SVGSVGElement>(null);
   const smallArrowRef = useRef<SVGSVGElement>(null);
@@ -619,8 +620,9 @@ export function HeroCarousel({
       const radius = (mobile ? 22 : 15) * unitPx;
 
       for (let i = 0; i < N; i++) {
+        const wrap = wrapRefs.current[i];
         const el = cardRefs.current[i];
-        if (!el) continue;
+        if (!wrap || !el) continue;
 
         let t = (((i * pitch - offset * (pitch / PITCH)) % total) + total) % total;
         if (t > total / 2) t -= total;
@@ -655,9 +657,11 @@ export function HeroCarousel({
         const boxTop = cyPx - maxH / 2;
         const localCy = maxH / 2;
 
-        el.style.width = `${(rightPx - leftPx).toFixed(2)}px`;
-        el.style.height = `${maxH.toFixed(2)}px`;
-        el.style.transform = `translate3d(${leftPx.toFixed(2)}px, ${boxTop.toFixed(2)}px, 0)`;
+        wrap.style.width = `${(rightPx - leftPx).toFixed(2)}px`;
+        wrap.style.height = `${maxH.toFixed(2)}px`;
+        wrap.style.transform = `translate3d(${leftPx.toFixed(2)}px, ${boxTop.toFixed(2)}px, 0)`;
+        wrap.style.opacity = Math.abs(x - centerX) > normDiv * (mobile ? 1.5 : 1.18) ? "0" : "1";
+
         el.style.clipPath = `path('${buildRoundedQuadPath(
           0,
           rightPx - leftPx,
@@ -666,7 +670,6 @@ export function HeroCarousel({
           hRPx,
           radius
         )}')`;
-        el.style.opacity = Math.abs(x - centerX) > normDiv * (mobile ? 1.5 : 1.18) ? "0" : "1";
       }
     };
 
@@ -1153,22 +1156,33 @@ export function HeroCarousel({
           }
         >
           {cards.map((card, i) => (
-            <button
+            <div
               key={card.id}
-              type="button"
-              draggable={false}
-              aria-haspopup="dialog"
-              onClick={() => setSelectedIndex(i)}
-              onMouseEnter={() => setHoveredCard(card)}
-              onFocus={() => setHoveredCard(card)}
               ref={(el) => {
-                cardRefs.current[i] = el;
+                wrapRefs.current[i] = el;
               }}
-              style={{ background: card.bg, "--sheen-delay": `${i * 0.7}s` } as React.CSSProperties}
-              className={`hero-tile-sheen group absolute left-0 top-0 flex cursor-pointer flex-col justify-between overflow-hidden text-left text-white ring-1 ring-inset ring-white/20 transition-[filter,box-shadow] duration-200 hover:brightness-115 hover:shadow-[0_0_28px_rgba(138,211,172,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white will-change-transform ${
-                isMobile ? "px-3.5 py-3.5" : "p-4"
-              }`}
+              className="hero-tile-wrap absolute left-0 top-0 will-change-transform"
             >
+              <button
+                type="button"
+                draggable={false}
+                aria-haspopup="dialog"
+                onClick={() => setSelectedIndex(i)}
+                onMouseEnter={() => setHoveredCard(card)}
+                onFocus={() => setHoveredCard(card)}
+                onPointerMove={(e) => {
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  e.currentTarget.style.setProperty("--mx", `${(e.clientX - rect.left).toFixed(1)}px`);
+                  e.currentTarget.style.setProperty("--my", `${(e.clientY - rect.top).toFixed(1)}px`);
+                }}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                style={{ background: card.bg, "--sheen-delay": `${i * 0.7}s` } as React.CSSProperties}
+                className={`hero-tile-sheen group relative flex h-full w-full cursor-pointer flex-col justify-between overflow-hidden text-left text-white ring-1 ring-inset ring-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white ${
+                  isMobile ? "px-3.5 py-3.5" : "p-4"
+                }`}
+              >
               {/* Soft studio top highlight for tactile card depth */}
               <span
                 aria-hidden="true"
@@ -1242,7 +1256,8 @@ export function HeroCarousel({
                   {card.metric}
                 </span>
               </div>
-            </button>
+              </button>
+            </div>
           ))}
         </div>
 

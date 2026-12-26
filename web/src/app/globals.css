@@ -253,10 +253,65 @@ body {
     0 0 36px -6px rgba(82, 183, 136, 0.42);
 }
 
-/* Keep positioning on utilities (absolute on carousel tiles) so tiles don't stack vertically;
-   an absolute tile still establishes a containing block for the ::after sheen overlay. */
+/* Outer unclipped glow wrapper for curved clip-path carousel tiles.
+   Never set unlayered position:relative here so Tailwind absolute left-0 top-0 wins. */
+.hero-tile-wrap {
+  z-index: 1;
+  transition: filter 260ms cubic-bezier(0.22, 1, 0.36, 1), z-index 0s;
+}
+
+.hero-tile-wrap:hover,
+.hero-tile-wrap:focus-within {
+  z-index: 30;
+  filter:
+    drop-shadow(0 0 14px rgba(82, 183, 136, 0.85))
+    drop-shadow(0 0 34px rgba(16, 120, 74, 0.52))
+    drop-shadow(0 0 58px rgba(185, 227, 166, 0.42));
+}
+
+[data-theme="dark"] .hero-tile-wrap:hover,
+[data-theme="dark"] .hero-tile-wrap:focus-within {
+  filter:
+    drop-shadow(0 0 16px rgba(138, 211, 172, 0.92))
+    drop-shadow(0 0 40px rgba(82, 183, 136, 0.6))
+    drop-shadow(0 0 66px rgba(168, 85, 247, 0.46));
+}
+
+/* Keep positioning on utilities so tiles don't stack vertically;
+   an absolute/relative tile establishes a containing block for ::before & ::after. */
 .hero-tile-sheen {
+  --mx: 50%;
+  --my: 30%;
   isolation: isolate;
+  transition: filter 240ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 240ms ease;
+}
+
+.hero-tile-sheen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    220px circle at var(--mx) var(--my),
+    rgba(226, 255, 232, 0.36),
+    rgba(138, 211, 172, 0.14) 45%,
+    transparent 74%
+  );
+  transition: opacity 220ms ease;
+}
+
+.hero-tile-sheen:hover,
+.hero-tile-sheen:focus-visible {
+  filter: brightness(1.13) saturate(1.16);
+  box-shadow:
+    inset 0 0 0 2px rgba(226, 255, 232, 0.85),
+    inset 0 0 28px rgba(138, 255, 196, 0.38);
+}
+
+.hero-tile-sheen:hover::before,
+.hero-tile-sheen:focus-visible::before {
+  opacity: 1;
 }
 
 .hero-tile-sheen::after {
