@@ -586,6 +586,7 @@ export function HeroCarousel({
     let lastClockMs = Number(clock.currentTime ?? 0);
     let offset = 0;
     let velocity = 0;
+    let currentAutoSpeed = reduced ? 0 : AUTO_SPEED;
     let dragging = false;
     let capturedPointer = false;
     let activePointerId: number | null = null;
@@ -678,23 +679,32 @@ export function HeroCarousel({
       const dt = Math.min(Math.max((nowMs - lastClockMs) / 1000, 0), 0.1);
       lastClockMs = nowMs;
       const mobile = window.innerWidth <= 820;
-      const speed = reduced ? 0 : mobile ? 34 : AUTO_SPEED;
+      const targetAutoSpeed =
+        reduced || pausedRef.current || hoverPauseRef.current || modalOpenRef.current
+          ? 0
+          : mobile
+          ? 34
+          : AUTO_SPEED;
+
+      // Velvet ease-in/out when hovering, pausing, or resuming carousel auto-scroll.
+      currentAutoSpeed += (targetAutoSpeed - currentAutoSpeed) * Math.min(dt * 6.5, 1);
+      if (Math.abs(targetAutoSpeed - currentAutoSpeed) < 0.05) {
+        currentAutoSpeed = targetAutoSpeed;
+      }
 
       if (nudgeRef.current !== 0) {
-        const step = nudgeRef.current * Math.min(dt * 8, 1);
+        const step = nudgeRef.current * Math.min(dt * 7.5, 1);
         offset += step;
         nudgeRef.current -= step;
-        if (Math.abs(nudgeRef.current) < 0.5) nudgeRef.current = 0;
+        if (Math.abs(nudgeRef.current) < 0.4) nudgeRef.current = 0;
       } else if (!dragging) {
-        if (Math.abs(velocity) > 0.5) {
+        if (Math.abs(velocity) > 0.4) {
           offset += velocity * dt;
-          velocity *= Math.pow(0.05, dt);
+          velocity *= Math.pow(0.08, dt);
         } else {
           velocity = 0;
-          if (!pausedRef.current && !hoverPauseRef.current && !modalOpenRef.current) {
-            offset += speed * dt;
-          }
         }
+        offset += currentAutoSpeed * dt;
       }
       offset = ((offset % TOTAL) + TOTAL) % TOTAL;
       render();
@@ -783,7 +793,23 @@ export function HeroCarousel({
       if (e.key === "ArrowRight") nudgeRef.current += PITCH;
     };
 
+    const onWheel = (e: WheelEvent) => {
+      // Smoothly glide on horizontal trackpad swipes or Shift + scroll wheel.
+      const horizDelta =
+        Math.abs(e.deltaX) > Math.abs(e.deltaY)
+          ? e.deltaX
+          : e.shiftKey
+          ? e.deltaY
+          : 0;
+      if (Math.abs(horizDelta) < 0.5) return;
+      e.preventDefault();
+      const clamped = Math.max(-140, Math.min(140, horizDelta));
+      velocity += clamped * 3.8;
+      velocity = Math.max(-1200, Math.min(1200, velocity));
+    };
+
     container.addEventListener("pointerdown", onPointerDown);
+    container.addEventListener("wheel", onWheel, { passive: false });
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onPointerUp);
     window.addEventListener("pointercancel", onPointerUp);
@@ -797,6 +823,7 @@ export function HeroCarousel({
       cancelAnimationFrame(rafId);
       clock.cancel();
       container.removeEventListener("pointerdown", onPointerDown);
+      container.removeEventListener("wheel", onWheel);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onPointerUp);
       window.removeEventListener("pointercancel", onPointerUp);

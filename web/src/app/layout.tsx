@@ -6,6 +6,7 @@ import { BackgroundParticles } from "@/components/BackgroundParticles";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Navbar } from "@/components/Navbar";
+import { SmoothScrollEffects } from "@/components/SmoothScrollEffects";
 import "./globals.css";
 
 const inter = Inter({
@@ -55,6 +56,7 @@ export default function RootLayout({
         />
       </head>
       <body className="isolate min-h-screen bg-[#F5F8EF] text-[#101410] antialiased">
+        <SmoothScrollEffects />
         <BackgroundParticles />
         <div
           role="alert"
