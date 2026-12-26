@@ -22,6 +22,7 @@ const NAV_LINKS = [
   { href: "/chat", label: "Chat" },
   { href: "/history", label: "History" },
   { href: "/metrics", label: "Models" },
+  { href: "/pricing", label: "Plans" },
   { href: "/about", label: "About" },
 ];
 
@@ -30,7 +31,7 @@ const DRAWER_GROUPS = [
     title: "Screening & AI Tools",
     items: [
       { href: "/dashboard", label: "Dashboard" },
-      { href: "/assess", label: "Risk Check (UCI & 70K)" },
+      { href: "/assess", label: "Risk Check (3 Models)" },
       { href: "/report-reader", label: "Lab Report Reader" },
       { href: "/ecg", label: "12-Lead ECG Grad-CAM" },
       { href: "/chat", label: "Guideline RAG Chat" },
@@ -41,6 +42,7 @@ const DRAWER_GROUPS = [
     items: [
       { href: "/history", label: "History & Exports" },
       { href: "/metrics", label: "Model Benchmarks" },
+      { href: "/pricing", label: "Plans & Subscriptions" },
       { href: "/about", label: "About CardioAssist" },
       { href: "/profile", label: "Profile & Security PIN" },
     ],
@@ -107,7 +109,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-full px-3 py-1.5 text-[13px] font-medium transition ${
+                  className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition ${
                     active
                       ? "bg-[#08482D] text-[#F5F8EF] shadow-sm"
                       : "text-[#5E5E61] hover:bg-[#DAE7C7]/60 hover:text-[#08482D]"

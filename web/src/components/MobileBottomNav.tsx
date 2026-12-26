@@ -57,6 +57,7 @@ const MORE_LINKS = [
   { href: "/report-reader", label: "Lab Report Reader", desc: "PDF / image value extraction" },
   { href: "/ecg", label: "12-Lead ECG", desc: "PTB-XL CNN + Grad-CAM" },
   { href: "/chat", label: "Guideline Chat", desc: "Cited heart-health RAG" },
+  { href: "/pricing", label: "Plans & Subscriptions", desc: "Glassmorphism preview tiers" },
   { href: "/about", label: "About CardioAssist", desc: "Safety & architecture" },
   { href: "/profile", label: "Profile & Security PIN", desc: "2-step PIN & account" },
 ] as const;

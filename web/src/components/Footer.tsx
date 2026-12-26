@@ -10,7 +10,7 @@ export function Footer() {
   if (pathname === "/") return null;
 
   return (
-    <footer className="mt-16 border-t border-[#08482D]/10 bg-[#F5F8EF]/90">
+    <footer className={`${pathname === "/pricing" ? "mt-0" : "mt-16"} border-t border-[#08482D]/10 bg-[#F5F8EF]/90`}>
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         <div className="space-y-1.5">
           <Link href="/" className="flex items-center gap-2 text-sm font-semibold text-[#101410]">
@@ -26,6 +26,7 @@ export function Footer() {
           <Link href="/about" className="hover:text-[#08482D]">About</Link>
           <Link href="/metrics" className="hover:text-[#08482D]">Models</Link>
           <Link href="/assess" className="hover:text-[#08482D]">Risk Check</Link>
+          <Link href="/pricing" className="hover:text-[#08482D]">Plans</Link>
           <Link href="/privacy" className="hover:text-[#08482D]">Privacy</Link>
           <Link href="/terms" className="hover:text-[#08482D]">Terms</Link>
         </nav>
