@@ -41,6 +41,13 @@ FEATURE_LABELS: dict[str, str] = {
     "smoke": "Smoker",
     "alco": "Alcohol intake",
     "active": "Physically active",
+    # BRFSS 3-Cohort (881K) population survey labels
+    "age_category": "Age band (18-24 to 80+)",
+    "general_health": "Self-rated general health (1-5)",
+    "diabetes": "Diabetes status",
+    "smoking": "Smoking history",
+    "physical_activity": "Regular physical activity",
+    "heavy_alcohol": "Heavy alcohol intake",
 }
 
 TREE_CLASSIFIER_NAMES = frozenset(

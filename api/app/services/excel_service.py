@@ -52,7 +52,7 @@ def build_assessment_excel(assessment: dict[str, Any]) -> bytes:
 
     explanation = assessment.get("explanation") or {}
     prob = float(assessment["probability"])
-    threshold = float(explanation.get("threshold", 0.5))
+    threshold = float(explanation.get("threshold", 0.38))
 
     rows = [
         ("Assessment ID", str(assessment["id"])),

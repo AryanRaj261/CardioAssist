@@ -64,6 +64,22 @@ def _load_real_tabular_summary(model_dir: Path) -> str:
         except Exception:
             sections.append("Cardio 70K saved metrics could not be read.")
 
+    brfss_path = model_dir / "brfss_metrics.json"
+    if brfss_path.is_file():
+        try:
+            m = json.loads(brfss_path.read_text(encoding="utf-8"))
+            test = m["held_out_test"]
+            rows = m.get("dataset", {}).get("rows_after_cleaning", 0)
+            sections.append(
+                f"Population Survey BRFSS 3-Cohort ({m['selected_model']}, {m['model_version']}, "
+                f"n={rows:,} cleaned, thr {test['threshold']}): "
+                f"held-out test (n={m['split']['test_rows']:,}) ROC-AUC {test['roc_auc']:.4f}, "
+                f"Recall {test['recall']:.4f}, Precision {test['precision']:.4f}, "
+                f"F1 {test['f1']:.4f}, Brier {test['brier_score']:.4f}."
+            )
+        except Exception:
+            sections.append("BRFSS 3-Cohort saved metrics could not be read.")
+
     if not sections:
         return "Model metrics files are not yet available."
     return "\n".join(sections)
@@ -72,9 +88,9 @@ def _load_real_tabular_summary(model_dir: Path) -> str:
 def _local_guide_reply(question: str, model_dir: Path) -> str:
     q = question.lower()
 
-    if any(w in q for w in ("metric", "accuracy", "auc", "f1", "recall", "precision", "model", "score", "xgboost", "mlp", "70k", "cardio", "lifestyle")):
+    if any(w in q for w in ("metric", "accuracy", "auc", "f1", "recall", "precision", "model", "score", "xgboost", "mlp", "70k", "cardio", "lifestyle", "brfss", "881", "population")):
         return (
-            "Here are CardioAssist's real saved benchmark metrics for both live screening models:\n"
+            "Here are CardioAssist's real saved benchmark metrics for all 3 live screening models:\n"
             + _load_real_tabular_summary(model_dir)
             + "\nOpen /metrics to inspect full CV leaderboards, ROC curves, confusion matrices, and calibration plots."
         )
@@ -82,16 +98,17 @@ def _local_guide_reply(question: str, model_dir: Path) -> str:
     if any(w in q for w in ("shap", "factor", "explain", "log-odds", "what-if", "what if", "simulator", "slider")):
         return (
             "SHAP (SHapley Additive exPlanations) measures how much each input pushes your screening score up or down relative to the training baseline. "
-            "Cardio 70K XGBoost and Logistic Regression report SHAP in log-odds units; the UCI 4-Cohort Soft-Voting Ensemble reports probability units via KernelSHAP. "
+            "Cardio 70K XGBoost and BRFSS 881K XGBoost report SHAP in log-odds units via exact native TreeSHAP; the UCI 4-Cohort Soft-Voting Ensemble reports probability units via KernelSHAP. "
             "One-hot columns are summed back to the original feature names. "
-            "After running a UCI 4-Cohort screening on /assess, scroll to the What-If Risk Simulator to drag sliders and watch the score and SHAP bars update live (without saving to your history)."
+            "After running a screening on /assess, scroll to the What-If Risk Simulator to drag sliders and watch the score and SHAP bars update live (without saving to your history)."
         )
 
     if any(w in q for w in ("cp", "chest pain type", "thal", "ca", "oldpeak", "slope", "restecg", "exang", "fbs", "thalach", "trestbps", "chol", "ap_hi", "ap_lo", "bmi", "feature", "input", "code")):
         return (
-            "CardioAssist supports two screening feature sets on /assess:\n"
+            "CardioAssist supports 3 screening feature sets on /assess:\n"
             "• Clinical Stress-Test (UCI 4-Cohort, 13 fields): age, sex (0/1), cp (1–4), trestbps, chol, fbs (0/1), restecg (0–2), thalach, exang (0/1), oldpeak, slope (1–3), ca (0–3 optional), thal (3/6/7 optional).\n"
-            "• Everyday Vitals (Cardio 70K, 11 inputs + 2 engineered): age_years, gender (1=female, 2=male), height (cm), weight (kg), ap_hi (systolic BP), ap_lo (diastolic BP), cholesterol (1–3), gluc (1–3), smoke (0/1), alco (0/1), active (0/1), plus auto-computed BMI and pulse pressure."
+            "• Everyday Vitals (Cardio 70K, 11 inputs + 2 engineered): age_years, gender (1=female, 2=male), height (cm), weight (kg), ap_hi, ap_lo, cholesterol (1–3), gluc (1–3), smoke, alco, active, plus auto-computed BMI and pulse pressure.\n"
+            "• Population Survey (BRFSS 3-Cohort, 8 fields, 881,450 rows): age_category (1–13), bmi, general_health (1–5), sex (0/1), diabetes (0/1/2), smoking (0/1), physical_activity (0/1), heavy_alcohol (0/1)."
         )
 
     if any(w in q for w in ("ecg", "ptb", "grad-cam", "gradcam", "wfdb", ".hea", ".dat")):

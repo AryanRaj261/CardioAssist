@@ -285,10 +285,10 @@ export function HeroCarousel({
         bg: "linear-gradient(160deg, #165B3E 0%, #08482D 100%)",
         visual: "shap",
         properties: [
-          { label: "Models", value: "UCI 4-Cohort & Cardio 70K" },
+          { label: "Models", value: "UCI 918, Cardio 70K & BRFSS 881K" },
           { label: "Method", value: "KernelSHAP / TreeSHAP" },
-          { label: "Output Units", value: "Probability (UCI) / Log-odds (70K)" },
-          { label: "Inputs", value: "13 clinical or 11 lifestyle" },
+          { label: "Output Units", value: "Prob. (UCI) / Log-odds (70K & 881K)" },
+          { label: "Inputs", value: "13 clinical, 11 vitals, or 8 survey" },
         ],
         highlights: [
           "Combines one-hot encoded categories back into original feature names.",

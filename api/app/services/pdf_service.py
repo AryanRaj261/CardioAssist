@@ -55,7 +55,7 @@ def build_assessment_pdf(assessment: dict[str, Any]) -> bytes:
 
     explanation = assessment.get("explanation") or {}
     prob = float(assessment["probability"])
-    threshold = float(explanation.get("threshold", 0.5))
+    threshold = float(explanation.get("threshold", 0.38))
     meta_rows = [
         ["Assessment ID", _safe_text(assessment["id"])],
         ["Date (UTC)", _safe_text(assessment["created_at"])],

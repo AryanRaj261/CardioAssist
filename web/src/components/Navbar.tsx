@@ -109,7 +109,7 @@ export function Navbar() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`whitespace-nowrap rounded-full px-2.5 py-1.5 text-[13px] font-medium transition ${
+                  className={`whitespace-nowrap rounded-full px-2 xl:px-3 py-1.5 text-[12px] xl:text-[13px] font-medium transition ${
                     active
                       ? "bg-[#08482D] text-[#F5F8EF] shadow-sm"
                       : "text-[#5E5E61] hover:bg-[#DAE7C7]/60 hover:text-[#08482D]"
