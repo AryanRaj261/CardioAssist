@@ -1170,8 +1170,8 @@ export function HeroCarousel({
           }}
           className={
             isMobile
-              ? "hero-carousel relative mt-6 w-full overflow-hidden"
-              : "hero-carousel absolute inset-x-0 overflow-hidden"
+              ? "hero-carousel relative mt-6 w-full overflow-x-clip overflow-y-visible"
+              : "hero-carousel absolute inset-x-0 overflow-x-clip overflow-y-visible"
           }
           style={
             isMobile
