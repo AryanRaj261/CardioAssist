@@ -51,8 +51,8 @@ README.md
 ## Build Phases
 
 1. **Folders, Docker and database** *(done — 7 SQL migrations + `ml/training/seed_database.py`)*
-2. **Tabular training (UCI 4-Cohort `918` rows + Cardio 70K `68,597` rows)** *(done — both live with KernelSHAP probability / TreeSHAP log-odds & What-If Simulators)*
-3. **Prediction & simulation APIs** *(done — `/predict`, `/predict/simulate`, `/predict/lifestyle`, `/predict/lifestyle/simulate`)*
+2. **Tabular training (3 live models · `950,965` cleaned rows)** *(done — UCI 4-Cohort `918` + Cardio 70K `68,597` + CDC BRFSS 3-Cohort `881,450` with SHAP/TreeSHAP)*
+3. **Prediction & simulation APIs** *(done — `/predict`, `/predict/lifestyle`, `/predict/population` + stateless `/simulate`)*
 4. **Auth, SSO, 2-Step PIN & RBAC** *(done — Password, 6-digit OTP, Magic Link, Google/GitHub OAuth 2.0, Keycloak 26 OIDC PKCE + RS256 JWKS, 6-digit Argon2id Verification PIN, `USER` / `MANAGER` / `ADMIN`)*
 5. **ECG model and page (PTB-XL 1D CNN + Grad-CAM)** *(code ready with batched DataLoader & `weights_only=True` — train with PhysioNet PTB-XL)*
 6. **Lab report reader (PDF/image OCR + confirmation)** *(done — extracts systolic/diastolic BP, height, weight, cholesterol, glucose, max HR, oldpeak, ca)*

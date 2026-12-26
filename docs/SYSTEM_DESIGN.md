@@ -78,7 +78,7 @@ flowchart LR
 | **Next.js 15.5 (`web/`)** | `:3000` (internal / Vercel) | App Router UI, session cookies (`HttpOnly`, HMAC-signed), OAuth callbacks, Keycloak client (`keycloak-js`), 47 API proxy routes forwarding `X-Internal-Secret` and verified user identity via `resolveRequestAuth`. |
 | **Keycloak 26.0 (`keycloak/`)** | `:8080` / `:9000` health (internal) | Optional enterprise OIDC IdP with realm `cardioassist`, PKCE (`S256`), RS256 JWKS signing, optional Google brokering, and MFA. |
 | **FastAPI (`api/`)** | `:8000` (internal) | Strict Pydantic validation, ML inference & SHAP/TreeSHAP, ECG CNN + Grad-CAM, OCR extraction, RAG pipeline, ReportLab PDF & OpenPyXL `.xlsx` generation, SSE live feed, audit logging, and constant-time secret verification. |
-| **PostgreSQL 16 + `pgvector`** | `:5432` (internal) | Relational system of record (12 tables across `001`–`007` migrations), HNSW cosine vector index (`vector(384)`), isolated `keycloak` schema. |
+| **PostgreSQL 18 + `pgvector 0.8.7`** | Neon (`long-rice-59082670`, `aws-us-east-1`) / Docker PG16 | Relational system of record (12 tables across `001`–`007` migrations), HNSW cosine vector index (`vector(384)`), `postgresql://` auto-normalized to `postgresql+psycopg://`. |
 | **Model & Upload Volumes** | Read-only `/app/models`, R/W `/app/uploads` | Immutable joblib/metrics artifacts loaded once at startup; per-user ECG directories deleted on account removal. |
 
 ---
@@ -303,7 +303,7 @@ All sensitive endpoints require `X-Internal-Secret` (constant-time comparison vi
 | `pin` | `/pin/status`, `/pin/setup`, `/pin/verify`, `/pin/disable` | Authenticated | Optional 6-digit 2-step Verification PIN with 5-attempt / 15-min lockout. |
 | `rbac` | `/rbac/profile`, `/manager/*` | `USER` / `MANAGER` / `ADMIN` | Keycloak profile sync and role-gated operations. |
 | `admin` | `/admin/users`, `/admin/stats`, role updates | `ADMIN` only | Account management, role assignment, aggregate stats. |
-| `predict` | `POST /predict`, `/predict/simulate`, `/predict/lifestyle`, `/predict/lifestyle/simulate`, `GET /metrics` | Authenticated (metrics public) | Dual-model inference, SHAP/TreeSHAP, live What-If Simulation, real benchmark JSON. |
+| `predict` | `POST /predict`, `/predict/simulate`, `/predict/lifestyle`, `/predict/lifestyle/simulate`, `/predict/population`, `/predict/population/simulate`, `GET /metrics` | Authenticated (metrics public) | Tri-model inference (UCI 4-Cohort, Cardio 70K, BRFSS 881K), SHAP/TreeSHAP, live What-If Simulation, real benchmark JSON. |
 | `ecg` | `POST /ecg` | Authenticated | WFDB `.hea`+`.dat` validation, PyTorch 1D CNN, Grad-CAM heatmap. |
 | `report_extract` | `POST /report/extract` | Authenticated | Bounded PDF/image OCR extraction returning editable fields + confidence. |
 | `documents` | `POST /documents` | `ADMIN` only | Guideline ingestion, chunking, `all-MiniLM-L6-v2` embedding storage. |
@@ -317,19 +317,19 @@ All sensitive endpoints require `X-Internal-Secret` (constant-time comparison vi
 
 ## 6. ML, Explainability & RAG Design
 
-### 6.1 Dual Tabular Screening Engines
+### 6.1 Three Live Tabular Screening Engines (`950,965` Cleaned Rows Total)
 
-| Property | Clinical Stress-Test Model | Everyday Vitals Model |
-| --- | --- | --- |
-| **Artifact** | `ml/models/tabular.joblib` | `ml/models/cardio70k.joblib` |
-| **Version** | `tabular-uci4-soft_voting_ensemble-20261225` | `cardio70k-xgboost-20261225` |
-| **Dataset** | UCI 4-Cohort (`920 → 918` deduped; 734 train / 184 test) | Cardio 70K (`70,000 → 68,597` cleaned; 54,877 train / 13,720 test) |
-| **Selected Model** | Soft-Voting Ensemble (`LR+SVM+RF+MLP+XGB`) | `XGBClassifier` |
-| **Decision Threshold** | `0.38` (tuned on OOF only) | `0.38` (tuned on OOF only) |
-| **Held-Out ROC-AUC** | **`0.8924`** (95% CI `[0.8422, 0.9348]`) | **`0.8053`** (95% CI `[0.7977, 0.8135]`) |
-| **Held-Out F1 / Recall** | `0.8559` / `0.9314` | `0.7412` / `0.8004` |
-| **Brier Score** | `0.1283` | `0.1791` |
-| **SHAP Engine & Units** | KernelSHAP (**`probability`**, `0.0–1.0`) | Native XGBoost TreeSHAP `pred_contribs=True` (**`log-odds`**) |
+| Property | Clinical Stress-Test Model | Everyday Vitals Model | Population Survey Model |
+| --- | --- | --- | --- |
+| **Artifact** | `ml/models/tabular.joblib` (`3.4 MB`) | `ml/models/cardio70k.joblib` (`502 KB`) | `ml/models/brfss.joblib` (`448 KB`) |
+| **Version** | `tabular-uci4-soft_voting_ensemble-20261225` | `cardio70k-xgboost-20261225` | `brfss3-xgboost-20261225` |
+| **Dataset** | UCI 4-Cohort (`920 → 918` deduped) | Cardio 70K (`70,000 → 68,597` cleaned) | CDC BRFSS 2015+2020+2021 (`882,329 → 881,450`) |
+| **Selected Model** | Soft-Voting Ensemble (`LR+SVM+RF+MLP+XGB`) | `XGBClassifier` | `XGBClassifier` |
+| **Decision Threshold** | `0.38` (OOF F1) | `0.38` (OOF F1) | `0.18` (OOF F1, `8.64%` base rate) |
+| **Held-Out ROC-AUC** | **`0.8924`** (`[0.8422, 0.9348]`) | **`0.8053`** (`[0.7977, 0.8135]`) | **`0.8335`** (`[0.8308, 0.8366]`) |
+| **Held-Out F1 / Recall** | `0.8559` / `0.9314` | `0.7412` / `0.8004` | `0.3863` / `0.5524` |
+| **Brier Score** | `0.1283` | `0.1791` | `0.0672` |
+| **SHAP Engine & Units** | KernelSHAP (**`probability`**) | Native TreeSHAP (**`log-odds`**) | Native TreeSHAP (**`log-odds`**) |
 
 - **Leakage prevention:** Imputation, scaling, and one-hot encoding live inside scikit-learn `Pipeline` objects. Model selection and decision thresholds are chosen purely via 5-fold stratified cross-validation on the training split; held-out test sets are touched once.
 - **One-hot recombination:** Encoded category columns (e.g., `cp_0..cp_3`) are summed back into original feature names before ranking the top 5 contributors.
@@ -399,12 +399,12 @@ All sensitive endpoints require `X-Internal-Secret` (constant-time comparison vi
 | Topology | Entry | Backend / DB | Notes |
 | --- | --- | --- | --- |
 | **Docker Compose (Self-Hosted Prod)** | Caddy `:443` (TLS) | `web`, `api`, `keycloak`, `pgvector/pgvector:pg16` | Full single-host production stack; zero exposed internal ports. |
-| **Vercel + External API (Cloud Split)** | Vercel CDN (`https://cardioassist-mu.vercel.app`) | Hosted FastAPI + managed Postgres (`pgvector`) | Requires setting `API_INTERNAL_URL`, `INTERNAL_API_SECRET`, `SESSION_SECRET`, `APP_PUBLIC_URL`, OAuth keys, and `ALLOW_DEMO_LOGIN=false` in Vercel. |
-| **Local Native Dev (No Docker)** | `http://localhost:3000` | `.venv` Uvicorn `:8000` + Homebrew PG16 `:5432` | Fast iteration; note Homebrew `pgvector 1.0.0` targets PG18/19, so PG16 runs without the `chunks` vector table locally. |
+| **Vercel + Render + Neon (Cloud Split)** | Vercel CDN (`https://cardioassist-mu.vercel.app`) | `api/Dockerfile.cloud` + `render.yaml` → **Neon Postgres 18 (`pgvector 0.8.7`)** | Neon connected (`long-rice-59082670`), 12 tables initialized & seeded; `12s` `/api/health` timeout handles cold starts. |
+| **Local Native Dev (Neon Connected)** | `http://localhost:3000` | `.venv` Uvicorn `:8000` → **Neon Postgres 18 (`pgvector 0.8.7`)** | Verified **`HTTP 200 ok`** with `pgvector_enabled: true`, `expected_tables_ready: true`, and all 3 ML models loaded. |
 
 ### CI/CD Pipeline (`.github/workflows/ci.yml`)
 Three parallel GitHub Actions jobs (Node 24 native v7 actions):
-1. **`api-and-ml`:** installs `api/requirements-ci.txt` (skips CUDA `torch`), compiles Python sources, runs `84` pytest unit tests with isolated temp `UPLOAD_DIR`.
+1. **`api-and-ml`:** installs `api/requirements-ci.txt` (skips CUDA `torch`), compiles Python sources (incl. `train_brfss.py`), runs **`90` pytest unit tests** with isolated temp `UPLOAD_DIR` & CI defaults in `conftest.py`.
 2. **`web`:** `npm ci`, `npm run typecheck`, `npm run build`.
 3. **`compose-config`:** validates `docker compose config --quiet` with dummy secrets.
 

@@ -51,7 +51,7 @@
 5.4 Security, real-time features & automated testing:
    - **Authentication & RBAC:** Argon2id password hashing, HMAC-signed `HttpOnly` cookies, 6-digit Email OTP (5-attempt lockout), Magic Links, Google/GitHub OAuth 2.0 (CSRF `state`), optional 6-digit Verification PIN (5-attempt lockout, 15-min cooldown), and Keycloak 26 OIDC PKCE (`S256`) + RS256 JWKS (`USER` / `MANAGER` / `ADMIN` with strict ownership checks).
    - **Real-Time & Sharing:** Server-Sent Events (`/realtime/activity-stream`, `2s` snapshot cache, `300s` recycle cap, `MANAGER`/`ADMIN` only) and expiring SHA-256-hashed single-PDF Doctor Share Links (`15m`/`60m`/`24h`, instant revocation, `X-Robots-Tag: noindex`).
-   - **CI/CD & Testing:** `84` pytest unit tests (passing cleanly on fresh clones without `.env`), 6-stage live E2E smoke suite (`tests/e2e/test_e2e_smoke.py`), `47` Next.js API proxy routes with `0` CSRF or IP-forwarding gaps, 7 SQL migrations (`001`–`007`), GitHub Actions (`3/3` green, Node 24 native v7, `0` warnings), and live Vercel frontend deployment (`https://cardioassist-mu.vercel.app`) with mobile dock and interactive tile properties pop-up.
+   - **CI/CD & Testing:** `90` pytest unit tests (passing cleanly on fresh clones without `.env`), 6-stage live E2E smoke suite (`tests/e2e/test_e2e_smoke.py`), `49` Next.js API proxy routes with `0` CSRF or IP-forwarding gaps, 7 SQL migrations (`001`–`007`), **Neon Postgres 18 (`pgvector 0.8.7`)** live with `12/12` tables (`HTTP 200 ok`), `render.yaml` / `api/Dockerfile.cloud` blueprint, GitHub Actions (`3/3` green, Node 24 native v7), and live Vercel frontend deployment (`https://cardioassist-mu.vercel.app`).
 
 ## Chapter 6: Limitations & Future Work
 ### Limitations
