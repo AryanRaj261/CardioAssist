@@ -1163,8 +1163,8 @@ export function HeroCarousel({
               ref={(el) => {
                 cardRefs.current[i] = el;
               }}
-              style={{ background: card.bg }}
-              className={`group absolute left-0 top-0 flex cursor-pointer flex-col justify-between overflow-hidden text-left text-white transition-[filter] duration-200 hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white will-change-transform ${
+              style={{ background: card.bg, "--sheen-delay": `${i * 0.7}s` } as React.CSSProperties}
+              className={`hero-tile-sheen group absolute left-0 top-0 flex cursor-pointer flex-col justify-between overflow-hidden text-left text-white ring-1 ring-inset ring-white/20 transition-[filter,box-shadow] duration-200 hover:brightness-115 hover:shadow-[0_0_28px_rgba(138,211,172,0.35)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white will-change-transform ${
                 isMobile ? "px-3.5 py-3.5" : "p-4"
               }`}
             >

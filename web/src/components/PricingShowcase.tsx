@@ -291,10 +291,19 @@ export function PricingShowcase() {
                 key={tier.id}
                 onPointerMove={handlePointerMove}
                 style={{ animationDelay: `${idx * 90}ms` }}
-                className={`animate-fade-up flex flex-col p-6 sm:p-7 ${
-                  tier.featured ? "glass-tier-featured" : "glass-tier"
+                className={`animate-fade-up flex flex-col overflow-hidden p-6 sm:p-7 ${
+                  tier.featured
+                    ? "glass-tier-featured"
+                    : tier.id === "plus"
+                    ? "glass-tier glass-tier-cyan"
+                    : "glass-tier glass-tier-mint"
                 }`}
               >
+                <span
+                  aria-hidden="true"
+                  className="glass-tile-shine"
+                  style={{ animationDelay: `${idx * 2.1}s` }}
+                />
                 {/* Header */}
                 <div className="relative z-10">
                   <div className="flex flex-wrap items-center gap-2.5">
