@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { NeonGlowButton } from "./NeonGlowButton";
 import { TypewriterText } from "./TypewriterText";
 
 type BillingCycle = "yearly" | "lifetime";
@@ -381,18 +382,28 @@ export function PricingShowcase() {
                   </p>
 
                   {/* Glowing Pill CTA */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setJustActivated(false);
-                      setCheckoutTier(tier);
-                    }}
-                    className={`glow-cta-sheen mt-6 flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold text-white ${
-                      tier.featured ? "glow-cta-featured" : "glow-cta"
-                    }`}
-                  >
-                    {isCurrent ? `Manage ${tier.name}` : tier.ctaLabel}
-                  </button>
+                  {tier.featured ? (
+                    <NeonGlowButton
+                      label={isCurrent ? `Manage ${tier.name}` : tier.ctaLabel}
+                      onClick={() => {
+                        setJustActivated(false);
+                        setCheckoutTier(tier);
+                      }}
+                      fullWidth
+                      className="mt-6 h-12 text-sm"
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setJustActivated(false);
+                        setCheckoutTier(tier);
+                      }}
+                      className="glow-cta glow-cta-sheen mt-6 flex h-12 w-full items-center justify-center rounded-full text-sm font-semibold text-white"
+                    >
+                      {isCurrent ? `Manage ${tier.name}` : tier.ctaLabel}
+                    </button>
+                  )}
                 </div>
 
                 {/* Feature Checklist */}
@@ -449,26 +460,11 @@ export function PricingShowcase() {
 
         {/* Bottom Floating Pill (matching reference "Ask AI for guides") */}
         <div className="mt-10 flex justify-center">
-          <Link
+          <NeonGlowButton
             href="/chat"
-            className="glow-cta glow-cta-sheen inline-flex items-center gap-2.5 rounded-full px-5 py-2.5 text-xs font-semibold text-white/90 backdrop-blur-xl"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="h-4 w-4 text-[#CFEAB8]"
-              aria-hidden="true"
-            >
-              <path d="M12 3l8 4.5-8 4.5-8-4.5L12 3z" />
-              <path d="M4 12l8 4.5 8-4.5" />
-              <path d="M4 16.5L12 21l8-4.5" />
-            </svg>
-            <span>Ask AI about CardioAssist plans</span>
-          </Link>
+            label="Ask AI about plans"
+            className="h-11 px-6 text-xs"
+          />
         </div>
 
         {/* Honest Educational Note */}

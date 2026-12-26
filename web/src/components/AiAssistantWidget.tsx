@@ -286,10 +286,15 @@ export function AiAssistantWidget() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Minimize AI Assistant" : "Open AI Assistant"}
-        className="btn-forest flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-semibold shadow-lg"
+        className="neon-glow-btn neon-glow-btn-light gap-2 px-4 py-2.5 text-xs shadow-lg"
       >
-        <span className="flex h-2 w-2 rounded-full bg-[#DAE7C7] animate-pulse" />
-        <span>{open ? "Hide Assistant" : "AI Assistant"}</span>
+        <span className="flex h-2 w-2 rounded-full bg-[#c084fc] shadow-[0_0_8px_#c084fc] animate-pulse" />
+        <span className="neon-glow-text-wrap">
+          <span className="neon-glow-text-base">{open ? "Hide Assistant" : "AI Assistant"}</span>
+          <span className="neon-glow-text-fill" aria-hidden="true">
+            {open ? "Hide Assistant" : "AI Assistant"}
+          </span>
+        </span>
       </button>
     </div>
   );

@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CardioLogoMark } from "./Navbar";
+import { NeonGlowButton } from "./NeonGlowButton";
 import { ThemeToggle } from "./ThemeToggle";
 import { TypewriterText } from "./TypewriterText";
 
@@ -1355,9 +1356,10 @@ export function HeroCarousel({
                 : { width: "calc(208 * var(--u))", height: "calc(74 * var(--u))" }
             }
           >
-            <Link
+            <NeonGlowButton
               href="/assess"
-              className="btn-forest flex items-center justify-center rounded-full font-semibold"
+              label="Check Your Risk"
+              variant="light"
               style={
                 isMobile
                   ? { padding: "14px 28px", fontSize: "15px" }
@@ -1367,9 +1369,7 @@ export function HeroCarousel({
                       fontSize: "calc(16.5 * var(--u))",
                     }
               }
-            >
-              Check Your Risk
-            </Link>
+            />
           </div>
           {isMobile && (
             <p className="font-hand mt-3 text-2xl font-semibold text-[#08482D]">
