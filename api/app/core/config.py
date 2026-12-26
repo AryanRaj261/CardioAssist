@@ -59,6 +59,20 @@ class Settings(BaseSettings):
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_allowed_origins.split(",") if o.strip()]
 
+    @field_validator("database_url", mode="before")
+    @classmethod
+    def _normalize_database_url(cls, value: str) -> str:
+        if not isinstance(value, str):
+            return value
+        url = value.strip()
+        # Managed Postgres providers (Neon, Supabase, Render, Railway, Prisma) often
+        # emit postgres:// or postgresql:// — normalize for SQLAlchemy + psycopg 3.
+        if url.startswith("postgres://"):
+            return "postgresql+psycopg://" + url[len("postgres://") :]
+        if url.startswith("postgresql://"):
+            return "postgresql+psycopg://" + url[len("postgresql://") :]
+        return url
+
     @field_validator("model_dir", "upload_dir", mode="before")
     @classmethod
     def _coerce_path(cls, value: str | Path) -> Path:
