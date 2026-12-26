@@ -251,8 +251,10 @@ body {
     0 0 36px -6px rgba(82, 183, 136, 0.42);
 }
 
+/* Keep positioning on utilities (absolute on carousel tiles) so tiles don't stack vertically;
+   an absolute tile still establishes a containing block for the ::after sheen overlay. */
 .hero-tile-sheen {
-  position: relative;
+  isolation: isolate;
 }
 
 .hero-tile-sheen::after {
