@@ -23,6 +23,8 @@ export function AiAssistantWidget() {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [typingMsgIdx, setTypingMsgIdx] = useState<number | null>(null);
+  const [typedLen, setTypedLen] = useState(0);
   const [messages, setMessages] = useState<ChatBubble[]>([
     {
       role: "assistant",
@@ -35,7 +37,31 @@ export function AiAssistantWidget() {
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, open, loading]);
+  }, [messages, open, loading, typedLen]);
+
+  useEffect(() => {
+    if (typingMsgIdx === null) return;
+    const target = messages[typingMsgIdx];
+    if (!target || target.urgent) {
+      setTypingMsgIdx(null);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setTypedLen(target.content.length);
+      setTypingMsgIdx(null);
+      return;
+    }
+    if (typedLen >= target.content.length) {
+      setTypingMsgIdx(null);
+      return;
+    }
+    // Reveal smoothly in small chunks so long answers feel crisp and snappy.
+    const step = target.content.length > 260 ? 5 : 3;
+    const timer = window.setTimeout(() => {
+      setTypedLen((n) => Math.min(n + step, target.content.length));
+    }, 18);
+    return () => window.clearTimeout(timer);
+  }, [typingMsgIdx, typedLen, messages]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -75,15 +101,24 @@ export function AiAssistantWidget() {
         ]);
         return;
       }
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content: data.reply,
-          urgent: Boolean(data.urgent),
-          mode: data.mode,
-        },
-      ]);
+      const isUrgent = Boolean(data.urgent);
+      setMessages((prev) => {
+        const next: ChatBubble[] = [
+          ...prev,
+          {
+            role: "assistant",
+            content: data.reply,
+            urgent: isUrgent,
+            mode: data.mode,
+          },
+        ];
+        // Never delay emergency 112 warnings with typewriter animation.
+        if (!isUrgent) {
+          setTypingMsgIdx(next.length - 1);
+          setTypedLen(0);
+        }
+        return next;
+      });
     } catch {
       setMessages((prev) => [
         ...prev,
@@ -151,40 +186,52 @@ export function AiAssistantWidget() {
 
           {/* Messages */}
           <div className="flex-1 space-y-3 overflow-y-auto p-3.5 text-sm">
-            {messages.map((m, idx) => (
-              <div
-                key={idx}
-                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
-              >
+            {messages.map((m, idx) => {
+              const isTypingThis =
+                typingMsgIdx === idx && !m.urgent && typedLen < m.content.length;
+              const visibleContent = isTypingThis
+                ? m.content.slice(0, typedLen)
+                : m.content;
+              return (
                 <div
-                  className={`max-w-[86%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
-                    m.role === "user"
-                      ? "rounded-br-sm bg-[#08482D] text-white"
-                      : m.urgent
-                      ? "rounded-bl-sm border border-rose-300 bg-rose-50 font-medium text-rose-900"
-                      : "assistant-bot-bubble rounded-bl-sm border border-[#08482D]/12 bg-white text-[#101410]"
-                  }`}
+                  key={idx}
+                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
                 >
-                  {m.content}
-                  {m.role === "assistant" && m.mode && (
-                    <p className="mt-1.5 text-[10px] opacity-65">
-                      {m.mode === "llm"
-                        ? "Live LLM"
-                        : m.mode === "safety_guard"
-                        ? "Emergency safety guard · 112"
-                        : "Built-in guide"}
-                    </p>
-                  )}
+                  <div
+                    onClick={() => {
+                      if (isTypingThis) setTypingMsgIdx(null);
+                    }}
+                    className={`max-w-[86%] whitespace-pre-line rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                      m.role === "user"
+                        ? "rounded-br-sm bg-[#08482D] text-white"
+                        : m.urgent
+                        ? "rounded-bl-sm border border-rose-300 bg-rose-50 font-medium text-rose-900"
+                        : "assistant-bot-bubble rounded-bl-sm border border-[#08482D]/12 bg-white text-[#101410]"
+                    } ${isTypingThis ? "cursor-pointer" : ""}`}
+                    title={isTypingThis ? "Click to show full reply" : undefined}
+                  >
+                    {visibleContent}
+                    {isTypingThis && <span aria-hidden="true" className="typing-caret" />}
+                    {m.role === "assistant" && m.mode && !isTypingThis && (
+                      <p className="mt-1.5 text-[10px] opacity-65">
+                        {m.mode === "llm"
+                          ? "Live LLM"
+                          : m.mode === "safety_guard"
+                          ? "Emergency safety guard · 112"
+                          : "Built-in guide"}
+                      </p>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
 
             {loading && (
               <div className="flex justify-start">
-                <div className="assistant-bot-bubble flex items-center gap-1 rounded-2xl rounded-bl-sm border border-[#08482D]/12 bg-white px-4 py-3">
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#08482D]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#08482D] [animation-delay:120ms]" />
-                  <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-[#08482D] [animation-delay:240ms]" />
+                <div className="assistant-bot-bubble flex items-center gap-1.5 rounded-2xl rounded-bl-sm border border-[#08482D]/12 bg-white px-4 py-3">
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#08482D]" />
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#08482D] [animation-delay:140ms]" />
+                  <span className="typing-dot h-1.5 w-1.5 rounded-full bg-[#08482D] [animation-delay:280ms]" />
                 </div>
               </div>
             )}

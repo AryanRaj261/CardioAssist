@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CardioLogoMark } from "./Navbar";
 import { ThemeToggle } from "./ThemeToggle";
+import { TypewriterText } from "./TypewriterText";
 
 export interface HeroUser {
   id: string;
@@ -981,22 +982,30 @@ export function HeroCarousel({
           ref={badgeRef}
           className={
             isMobile
-              ? "mx-auto mt-3 flex w-fit items-center justify-center rounded-full bg-[#DAE7C7] px-4 py-1.5 text-sm font-medium text-[#08482D]"
-              : "absolute flex items-center justify-center rounded-full bg-[#DAE7C7] font-medium text-[#08482D]"
+              ? "mx-auto mt-3 flex w-fit max-w-[92vw] items-center justify-center rounded-full bg-[#DAE7C7] px-4 py-1.5 text-xs font-medium text-[#08482D] sm:text-sm"
+              : "absolute left-1/2 flex w-fit -translate-x-1/2 items-center justify-center whitespace-nowrap rounded-full bg-[#DAE7C7] px-[calc(18*var(--u))] font-medium text-[#08482D]"
           }
           style={
             isMobile
               ? undefined
               : {
-                  left: "calc(560 * var(--u))",
                   top: "calc(115 * var(--u))",
-                  width: "calc(320 * var(--u))",
                   height: "calc(37 * var(--u))",
                   fontSize: "calc(16.2 * var(--u))",
                 }
           }
         >
-          Explainable ML · UCI &amp; PTB-XL
+          <TypewriterText
+            phrases={[
+              "Explainable ML · 950K+ Rows",
+              "UCI 4-Cohort · Cardio 70K · BRFSS",
+              "SHAP Factors · 12-Lead ECG · RAG",
+              "Educational Aid · Not a Diagnosis",
+            ]}
+            typingMs={44}
+            deletingMs={22}
+            pauseMs={2100}
+          />
         </div>
 
         {/* Headline */}

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { TypewriterText } from "./TypewriterText";
 
 type BillingCycle = "yearly" | "lifetime";
 type Currency = "INR" | "USD";
@@ -225,7 +226,16 @@ export function PricingShowcase() {
         <div className="animate-fade-up mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1 text-[11px] font-semibold tracking-wide text-[#CFEAB8] backdrop-blur-md">
             <span className="h-1.5 w-1.5 rounded-full bg-[#8ad3ac] shadow-[0_0_8px_#8ad3ac]" />
-            CardioAssist Plans · Preview Mode
+            <TypewriterText
+              phrases={[
+                "CardioAssist Plans · Preview Mode",
+                "Glassmorphism Suite · 3 ML Models",
+                "112 Emergency Guard · Always Free",
+              ]}
+              typingMs={42}
+              deletingMs={22}
+              pauseMs={2200}
+            />
           </span>
           <h1 className="font-display mt-4 text-3xl font-bold tracking-[-0.03em] text-white sm:text-5xl">
             Upgrade Your Heart-Risk Suite
