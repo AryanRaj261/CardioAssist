@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BackgroundParticles } from "./BackgroundParticles";
 import { NeonGlowButton } from "./NeonGlowButton";
 import { TypewriterText } from "./TypewriterText";
 
@@ -221,6 +222,7 @@ export function PricingShowcase() {
         <div className="pricing-orb-b absolute right-[-6rem] top-12 h-96 w-96 rounded-full bg-[#efa276]/22 blur-[120px]" />
         <div className="pricing-orb-c absolute bottom-12 left-1/3 h-80 w-80 rounded-full bg-[#62c295]/16 blur-[110px]" />
       </div>
+      <BackgroundParticles embedded />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         {/* Heading */}

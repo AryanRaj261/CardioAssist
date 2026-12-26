@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Caveat, Inter, Inter_Tight } from "next/font/google";
 import { AiAssistantWidget } from "@/components/AiAssistantWidget";
 import { AuthProvider } from "@/components/AuthProvider";
+import { BackgroundParticles } from "@/components/BackgroundParticles";
 import { Footer } from "@/components/Footer";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Navbar } from "@/components/Navbar";
@@ -53,7 +54,8 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-[#F5F8EF] text-[#101410] antialiased">
+      <body className="isolate min-h-screen bg-[#F5F8EF] text-[#101410] antialiased">
+        <BackgroundParticles />
         <div
           role="alert"
           className="border-b border-[#08482D]/10 bg-[#DAE7C7]/70 px-4 py-1.5 text-center text-[11px] text-[#08482D] sm:text-xs"
