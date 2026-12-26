@@ -11,6 +11,8 @@ interface Particle {
   radius: number;
   hueIndex: number;
   alpha: number;
+  phase: number;
+  twinkleSpeed: number;
 }
 
 interface BackgroundParticlesProps {
@@ -26,8 +28,8 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
   const pathname = usePathname();
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Exclude the landing page hero frame (`/`) unless explicitly embedded.
-  const disabled = !embedded && (pathname === "/" || pathname === "/pricing");
+  // Active across the entire website; /pricing renders its own embedded neon instance.
+  const disabled = !embedded && pathname === "/pricing";
 
   useEffect(() => {
     if (disabled) return;
@@ -45,20 +47,23 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
     let dpr = 1;
     let particles: Particle[] = [];
     let rafId = 0;
+    const startTime = performance.now();
     const pointer = { x: -9999, y: -9999, active: false };
 
     const initParticles = () => {
       const mobile = width < 768;
-      const areaCount = Math.round((width * height) / (mobile ? 18000 : 19000));
-      const count = Math.max(24, Math.min(mobile ? 44 : 80, areaCount));
+      const areaCount = Math.round((width * height) / (mobile ? 17000 : 18000));
+      const count = Math.max(28, Math.min(mobile ? 48 : 88, areaCount));
       particles = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.42,
-        vy: (Math.random() - 0.5) * 0.42,
-        radius: 1.4 + Math.random() * 2.1,
+        vx: (Math.random() - 0.5) * 0.45,
+        vy: (Math.random() - 0.5) * 0.45,
+        radius: 1.5 + Math.random() * 2.2,
         hueIndex: Math.floor(Math.random() * 3),
         alpha: 0.35 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.8 + Math.random() * 1.4,
       }));
     };
 
@@ -75,7 +80,8 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
       initParticles();
     };
 
-    const drawFrame = () => {
+    const drawFrame = (now: number) => {
+      const elapsed = (now - startTime) / 1000;
       ctx.clearRect(0, 0, width, height);
       const dark = isDark();
       const palette = embedded ? NEON_PALETTE : dark ? DARK_PALETTE : LIGHT_PALETTE;
@@ -84,8 +90,8 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
         : dark
         ? "138,211,172"
         : "8,72,45";
-      const linkDist = width < 768 ? 96 : 132;
-      const linkMaxAlpha = embedded ? 0.2 : dark ? 0.16 : 0.12;
+      const linkDist = width < 768 ? 100 : 138;
+      const linkMaxAlpha = embedded ? 0.22 : dark ? 0.18 : 0.13;
 
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
@@ -93,41 +99,43 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
           p.x += p.vx;
           p.y += p.vy;
 
-          // Gentle wrap around viewport edges
-          if (p.x < -10) p.x = width + 10;
-          if (p.x > width + 10) p.x = -10;
-          if (p.y < -10) p.y = height + 10;
-          if (p.y > height + 10) p.y = -10;
+          // Smooth wrap around viewport edges
+          if (p.x < -12) p.x = width + 12;
+          if (p.x > width + 12) p.x = -12;
+          if (p.y < -12) p.y = height + 12;
+          if (p.y > height + 12) p.y = -12;
 
-          // Subtle pointer tether / drift
+          // Gentle interactive cursor tether
           if (pointer.active) {
             const dx = pointer.x - p.x;
             const dy = pointer.y - p.y;
             const dist = Math.hypot(dx, dy);
-            if (dist > 0 && dist < 150) {
-              const force = (1 - dist / 150) * 0.012;
+            if (dist > 0 && dist < 160) {
+              const force = (1 - dist / 160) * 0.014;
               p.x += dx * force;
               p.y += dy * force;
             }
           }
         }
 
-        // Draw dot
-        const alphaScale = embedded ? 0.85 : dark ? 0.65 : 0.45;
+        const twinkle = reduced
+          ? 1
+          : 0.72 + 0.28 * Math.sin(elapsed * p.twinkleSpeed + p.phase);
+        const alphaScale = (embedded ? 0.9 : dark ? 0.72 : 0.5) * twinkle;
+
+        // Soft glowing outer halo
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius * (dark || embedded ? 2.8 : 2.1), 0, Math.PI * 2);
+        ctx.fillStyle = `${palette[p.hueIndex]}${(p.alpha * (dark || embedded ? 0.13 : 0.08) * twinkle).toFixed(3)})`;
+        ctx.fill();
+
+        // Crisp core particle dot
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         ctx.fillStyle = `${palette[p.hueIndex]}${(p.alpha * alphaScale).toFixed(3)})`;
         ctx.fill();
 
-        // Draw subtle glow ring on dark / neon themes
-        if (dark || embedded) {
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, p.radius * 2.4, 0, Math.PI * 2);
-          ctx.fillStyle = `${palette[p.hueIndex]}${(p.alpha * 0.11).toFixed(3)})`;
-          ctx.fill();
-        }
-
-        // Draw constellation links
+        // Constellation connecting lines
         for (let j = i + 1; j < particles.length; j++) {
           const q = particles[j];
           const dx = p.x - q.x;
@@ -149,13 +157,13 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
           const dx = p.x - pointer.x;
           const dy = p.y - pointer.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 155) {
-            const a = (1 - dist / 155) * (dark || embedded ? 0.28 : 0.18);
+          if (dist < 165) {
+            const a = (1 - dist / 165) * (dark || embedded ? 0.32 : 0.2);
             ctx.beginPath();
             ctx.moveTo(p.x, p.y);
             ctx.lineTo(pointer.x, pointer.y);
             ctx.strokeStyle = `rgba(${linkColor},${a.toFixed(3)})`;
-            ctx.lineWidth = 1;
+            ctx.lineWidth = 1.05;
             ctx.stroke();
           }
         }
@@ -185,7 +193,7 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
     };
 
     const observer = new MutationObserver(() => {
-      if (reduced) drawFrame();
+      if (reduced) drawFrame(performance.now());
     });
     observer.observe(document.documentElement, {
       attributes: true,
@@ -193,7 +201,7 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
     });
 
     resize();
-    drawFrame();
+    drawFrame(performance.now());
 
     window.addEventListener("resize", resize);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -211,14 +219,26 @@ export function BackgroundParticles({ embedded = false }: BackgroundParticlesPro
   if (disabled) return null;
 
   return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className={
-        embedded
-          ? "pointer-events-none absolute inset-0 z-[1]"
-          : "pointer-events-none fixed inset-0 -z-10"
-      }
-    />
+    <>
+      {!embedded && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-20 overflow-hidden"
+        >
+          <div className="ambient-orb ambient-orb-1 absolute -left-24 top-10 h-96 w-96 rounded-full blur-[110px]" />
+          <div className="ambient-orb ambient-orb-2 absolute -right-20 top-1/3 h-[26rem] w-[26rem] rounded-full blur-[120px]" />
+          <div className="ambient-orb ambient-orb-3 absolute bottom-[-4rem] left-1/3 h-80 w-80 rounded-full blur-[105px]" />
+        </div>
+      )}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className={
+          embedded
+            ? "pointer-events-none absolute inset-0 z-[1]"
+            : "pointer-events-none fixed inset-0 -z-10"
+        }
+      />
+    </>
   );
 }
