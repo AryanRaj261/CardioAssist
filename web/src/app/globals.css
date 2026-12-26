@@ -150,9 +150,6 @@ body {
 .animate-stagger-1 { animation-delay: 60ms; }
 .animate-stagger-2 { animation-delay: 120ms; }
 .animate-stagger-3 { animation-delay: 180ms; }
-.animate-stagger-4 { animation-delay: 240ms; }
-.animate-stagger-5 { animation-delay: 300ms; }
-.animate-stagger-6 { animation-delay: 360ms; }
 
 .animate-ecg-trace {
   stroke-dasharray: 240;
@@ -621,20 +618,6 @@ body {
 [data-theme="dark"] .skeleton-shimmer {
   background: linear-gradient(90deg, #13221b 25%, #1b3127 50%, #13221b 75%);
   background-size: 200% 100%;
-}
-
-[data-theme="dark"] .bg-slate-100,
-[data-theme="dark"] .bg-slate-200 {
-  background-color: #193024 !important;
-}
-
-[data-theme="dark"] .text-emerald-700,
-[data-theme="dark"] .text-emerald-800 {
-  color: #8ad3ac !important;
-}
-
-[data-theme="dark"] .border-slate-100 {
-  border-color: rgba(218, 231, 199, 0.1) !important;
 }
 
 [data-theme="dark"] footer {

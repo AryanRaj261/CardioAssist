@@ -25,22 +25,49 @@ Neither FastAPI nor PostgreSQL publishes ports to the host in `docker-compose.ym
 ## Repository Structure
 
 ```text
-web/                 Next.js frontend, authentication, API proxy
-api/                 FastAPI routers, services, schemas, database layer
-ml/                  Training scripts, evaluation reports, saved models
+web/                        Next.js 15.5 frontend (App Router, TS, Tailwind)
+  src/app/                  Pages (/assess, /metrics, /pricing, /ecg, /chat,
+                            /report-reader, /history, /profile, /admin, /manager)
+    api/                    49 BFF proxy routes (auth, CSRF, X-Internal-Secret)
+  src/components/           30 focused UI components (HeroCarousel, PricingShowcase,
+                            MobileBottomNav, PopulationScreening, ShapChart, etc.)
+  src/lib/                  Shared auth, session cookie, CSRF, JWT/JWKS, proxy helpers
+  public/                   Static SVG brand mark
+
+api/                        FastAPI backend (internal only in Docker; cloud via render.yaml)
+  app/core/                 Config (cloud Postgres URL normalization), logging (PHI redaction),
+                            security (Argon2id, HMAC/secret), Keycloak RS256 JWKS
+  app/database/             init.sql + migrations 002–007 + SQLAlchemy models & session
+  app/routers/              14 routers (auth, pin, rbac, admin, predict, ecg, report_extract,
+                            documents, chat, assistant, share, history, realtime, health)
+  app/schemas/              Pydantic validation schemas (clinical, lifestyle, BRFSS, health)
+  app/services/             SHAP/TreeSHAP predictor, ECG CNN/Grad-CAM, OCR, RAG, PDF/Excel, email
+  Dockerfile / Dockerfile.cloud   Full Docker image / lightweight Render cloud image
+
+ml/                         Machine learning pipelines & real saved artifacts
+  train.py                  UCI 4-Cohort (918 rows) -> ml/models/tabular.joblib
   training/
-  evaluation/
-  models/
-docs/
-  SYSTEM_DESIGN.md   Full system design, threat model, scaling & API matrix
-  guidelines/        Clinical guideline source documents (for RAG)
-  diagrams/          Architecture, data-flow, and ER diagrams
+    train_cardio70k.py      Cardio 70K (68,597 rows) -> ml/models/cardio70k.joblib
+    train_brfss.py          CDC BRFSS 3-Cohort (881,450 rows) -> ml/models/brfss.joblib
+    train_ecg.py            PTB-XL 100 Hz 1D CNN + Grad-CAM trainer
+    seed_database.py        Loads cleaned reference datasets & 6 guidelines into Postgres
+  evaluation/               RAG 30-question eval script & benchmark set
+  models/                   Saved joblib artifacts & real evaluation metrics JSON
+  data/raw/                 Gitignored raw CSV datasets
+
+docs/                       SYSTEM_DESIGN.md, PROJECT_REPORT_OUTLINE.md, KEYCLOAK_SETUP.md
+  diagrams/                 Updated architecture, data-flow & 12-table ER diagrams
+  guidelines/               Optional guideline PDFs for RAG ingestion
+
+keycloak/                   Optional Keycloak 26 realm configuration
+scripts/                    PostgreSQL backup.sh / restore.sh helpers
 tests/
-  unit/
-  e2e/
-docker-compose.yml
-.env.example
-README.md
+  unit/                     90 pytest unit tests (run cleanly with zero .env)
+  e2e/                      6-stage live E2E smoke suite
+docker-compose.yml          Production stack (Caddy + Next.js + FastAPI + Keycloak + pgvector)
+render.yaml                 One-click Render Blueprint for lightweight cloud FastAPI
+Caddyfile / .env.example    TLS reverse proxy & environment template
+LICENSE / README.md         Copyright notice & quick-start guide
 ```
 
 ## Live Links
